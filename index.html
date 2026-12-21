@@ -127,7 +127,7 @@ h2{font-size:20px;margin:22px 0 4px;display:flex;align-items:center;gap:8px;line
 .star{border:0;background:none;font-size:22px;line-height:1;width:44px;height:40px;cursor:pointer;color:var(--mute)}
 .star[aria-pressed=true]{color:#e6261f}
 .rt{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:2px;white-space:nowrap}
-.rt3{background:#e6261f;color:#fff}.rt2{background:light-dark(#ffe9c7,#4a3612);color:light-dark(#9a5b00,#ffc66b)}.rt1{background:var(--card);color:var(--mute)}.rt.wish{background:light-dark(#ffe3ef,#4a1830);color:light-dark(#c2185b,#ff8fbf)}
+.rt3{background:#e6261f;color:#fff}.rt2{background:light-dark(#ffe9c7,#4a3612);color:light-dark(#9a5b00,#ffc66b)}.rt1{background:var(--card);color:var(--mute)}.rt.nt{background:light-dark(#1e2a5a,#2c3a7a);color:#fff}.rt.wish{background:light-dark(#ffe3ef,#4a1830);color:light-dark(#c2185b,#ff8fbf)}
 .nm{font-weight:700}
 .zh{color:var(--mute);font-size:13px;margin-left:4px;font-weight:400}
 .tg{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:var(--card);color:var(--mute);margin-right:4px;vertical-align:1px}
@@ -280,6 +280,7 @@ const RT={wt:3,yy:3,njd:3,opt:3,wkl:3,wkm:3,xtd:3,hpc:3,dis:3,sht:3,tzf:3,nbp:3,
 const WISH={hjy:'웨이팅 필수',wkm:'',hkj:'마늘 룽샤. 밥·소면 추가 필수, 웨이팅에 중국 번호 필요할 수 있음',cdb:'시간 되면 꼭',drf:'',msl:'',qz:'',hdy:'',dyx:'',hspa:''};
 Object.keys(WISH).forEach(k=>{if(RT[k]<3)RT[k]=(RT[k]||1)+1;else if(!RT[k])RT[k]=2});
 P.forEach(p=>{p.r=RT[p.id]||1;p.w=p.id in WISH});
+const NIGHT=new Set(['wt','hpc','nbp','egg','yy','njd','wbd','zpl','post','opt','ph','cdb','bj','xtd','hdy']);P.forEach(p=>p.nt=NIGHT.has(p.id));
 // 교통편 (가까운 지하철역)
 const TR={
 wt:'2·10호선 난징둥루역 도보 10분',hpc:'와이탄 선착장 · 2·10호선 난징둥루역 도보 10분',hpg:'2·10호선 난징둥루역 도보 12분',tun:'2·10호선 난징둥루역 도보 10분 (와이탄 쪽 입구)',
@@ -350,7 +351,7 @@ P.forEach(p=>{if(WISH[p.id])p.m+=' · '+WISH[p.id]});
 TR.cdb='10·12호선 톈퉁루역 도보 10분 (와이바이두교 근처)';TR.msl='2·10호선 난징둥루역 도보 5분';TR.qz='2·10호선 난징둥루역 근처';byId.cdb.tr=TR.cdb;byId.msl.tr=TR.msl;byId.qz.tr=TR.qz;
 const trl=p=>p.tr?`<div class="tr">🚇 ${esc(p.tr)}</div>`:'';
 const RTL={3:'★★★ 꼭 가기',2:'★★ 추천',1:'★ 참고'};
-const rtb=p=>`<span class="rt rt${p.r}">${RTL[p.r]}</span>`;
+const rtb=p=>`<span class="rt rt${p.r}">${RTL[p.r]}</span>`+(p.nt?`<span class="rt nt">🌃 야경</span>`:'');
 byId.swan.t='f';byId.swan.m='사천요리·바질 칵테일 맛집 (우캉루)';byId.swan.q='龙门阵茶屋川菜馆 武康路';
 // 후보 숙소 (1/2~1/5)
 const HT=[
@@ -388,7 +389,7 @@ const LC={'1':'#e3002b','2':'#8cc220','10':'#c6afd4','11':'#871c2b'};
 const PK=[['인민공원',31.2335,121.4700,.0025],['푸싱공원',31.2180,121.4650,.0016],['중산공원',31.2215,121.4170,.0025],['세기공원',31.2160,121.5500,.0060],['루쉰공원',31.2725,121.4815,.0022]];
 const DS=[['징안구',31.2450,121.4500],['쉬후이구',31.1930,121.4500],['창닝구',31.2120,121.4020],['홍커우구',31.2660,121.4950],['푸동신구',31.2230,121.5250],['황푸구',31.2090,121.4840],['푸퉈구',31.2520,121.4250],['양푸구',31.2800,121.5250]];
 
-let S={fav:{},day:{},f:'all',ty:'all',tab:'places',z:'city',pick:null,must:false,q:''};
+let S={fav:{},day:{},f:'all',ty:'all',tab:'places',z:'city',pick:null,must:false,night:false,q:''};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='shanghai-plan-v1';
 function save(){try{localStorage.setItem(KEY,JSON.stringify({fav:S.fav,day:S.day}))}catch(e){}}
@@ -447,6 +448,7 @@ function visible(){
   else if(f[0]==='d')v=P.filter(p=>String(S.day[p.id])===f.slice(1));
   else v=P.filter(p=>p.g===f);
   if(S.must)v=v.filter(p=>p.r===3);
+  if(S.night)v=v.filter(p=>p.nt);
   if(S.q){const q=S.q.toLowerCase();v=v.filter(p=>(p.n+' '+p.q+' '+p.m+' '+G[p.g].n).toLowerCase().includes(q))}
   return S.ty==='all'?v:v.filter(p=>p.t===S.ty||(S.ty==='s'&&p.t==='t'));
 }
@@ -454,8 +456,8 @@ function visible(){
 function chips(){
   const pl=S.tab==='places';
   const ae=document.activeElement&&document.activeElement.id==='srch';
-  if(!ae)$('types').innerHTML=(pl?TY.map(([k,n])=>`<button data-ty="${k}" aria-pressed="${S.ty===k}">${n}</button>`).join(''):'')+`<button class="must" data-must="1" aria-pressed="${S.must}">★★★ 꼭 가기만</button>`+(pl?`<input id="srch" type="search" placeholder="장소 검색" value="${esc(S.q)}" aria-label="장소 검색">`:'');
-  else $('types').querySelectorAll('button').forEach(b=>{if(b.dataset.ty)b.setAttribute('aria-pressed',S.ty===b.dataset.ty);if(b.dataset.must)b.setAttribute('aria-pressed',S.must)});
+  if(!ae)$('types').innerHTML=(pl?TY.map(([k,n])=>`<button data-ty="${k}" aria-pressed="${S.ty===k}">${n}</button>`).join(''):'')+`<button class="must" data-must="1" aria-pressed="${S.must}">★★★ 꼭 가기만</button><button class="must" data-night="1" aria-pressed="${S.night}">🌃 야경 명소</button>`+(pl?`<input id="srch" type="search" placeholder="장소 검색" value="${esc(S.q)}" aria-label="장소 검색">`:'');
+  else $('types').querySelectorAll('button').forEach(b=>{if(b.dataset.ty)b.setAttribute('aria-pressed',S.ty===b.dataset.ty);if(b.dataset.must)b.setAttribute('aria-pressed',S.must);if(b.dataset.night)b.setAttribute('aria-pressed',S.night)});
   const list=[['all','전체',''],['fav','♥ 찜한 곳','#e6261f']];
   if(S.tab==='plan')DAYS.forEach(d=>list.push(['d'+d,d+'일차','']));
   const SH={bund:'와이탄·예원',north:'북와이탄',lujia:'루자쭈이',xtd:'신천지',ffc:'우캉루',jingan:'징안',west:'홍차오',se:'디즈니',lego:'레고랜드',chain:'체인점',chk:'위치 미확인'};
@@ -531,7 +533,7 @@ function plan(){
 function draw(){
   const svg=$('map');const W=svg.clientWidth||360,H=svg.clientHeight||400;
   let pts=visible().filter(p=>p.la);
-  const fit=S.f==='all'&&S.ty==='all'&&!S.must&&!S.q?(S.z==='city'?P.filter(p=>p.la&&p.lo>121.42&&p.lo<121.52&&p.la>31.19&&p.la<31.26):P.filter(p=>p.la)):pts;
+  const fit=S.f==='all'&&S.ty==='all'&&!S.must&&!S.night&&!S.q?(S.z==='city'?P.filter(p=>p.la&&p.lo>121.42&&p.lo<121.52&&p.la>31.19&&p.la<31.26):P.filter(p=>p.la)):pts;
   const nearF=fit.filter(p=>!['west','se','lego'].includes(p.g)),fit2=(fit===pts&&nearF.length)?nearF:fit;
   const base=fit2.length?fit2:P.filter(p=>p.la);
   let a=Math.min(...base.map(p=>p.la)),b=Math.max(...base.map(p=>p.la)),c=Math.min(...base.map(p=>p.lo)),d=Math.max(...base.map(p=>p.lo));
@@ -591,7 +593,7 @@ function draw(){
      s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${h.c}" stroke="var(--bg)" stroke-width="2.5" style="pointer-events:none"/><path d="M${(x-7).toFixed(1)} ${(y+0.5).toFixed(1)}L${x.toFixed(1)} ${(y-6.5).toFixed(1)}L${(x+7).toFixed(1)} ${(y+0.5).toFixed(1)}Z" fill="#fff" style="pointer-events:none"/><rect x="${(x-4.5).toFixed(1)}" y="${y.toFixed(1)}" width="9" height="6.5" fill="#fff"/><rect x="${(x-1.3).toFixed(1)}" y="${(y+2.5).toFixed(1)}" width="2.6" height="4" fill="${h.c}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="transparent" data-h="${h.id}"><title>${esc(h.n)}</title></circle>`;
      s+=`<text class="hl" x="${(x+15).toFixed(1)}" y="${(y+5).toFixed(1)}" style="fill:${h.c}">${h.s}</text>`});}
   s+=labs;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
-  const plain=S.f==='all'&&S.ty==='all'&&!S.must&&!S.q;$('zCity').setAttribute('aria-pressed',plain&&S.z==='city');$('zAll').setAttribute('aria-pressed',plain&&S.z==='all');
+  const plain=S.f==='all'&&S.ty==='all'&&!S.must&&!S.night&&!S.q;$('zCity').setAttribute('aria-pressed',plain&&S.z==='city');$('zAll').setAttribute('aria-pressed',plain&&S.z==='all');
 }
 
 function pick(){
@@ -621,6 +623,7 @@ document.addEventListener('click',e=>{
   if(t.id==='lbx'){$('lb').className='';return}
   if(t.dataset.ty){vr();S.ty=t.dataset.ty;S.pick=null;render();return}
   if(t.dataset.must){vr();S.must=!S.must;S.pick=null;render();return}
+  if(t.dataset.night){vr();S.night=!S.night;S.pick=null;render();return}
   if(t.dataset.f){vr();S.f=t.dataset.f;S.pick=null;render();if(S.f!=='all')$('map').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(t.dataset.star){const id=t.dataset.star;S.fav[id]?delete S.fav[id]:S.fav[id]=1;save();share([id]);render();return}
   if(t.dataset.h){if(drag.moved)return;const hk='H:'+t.dataset.h;S.pick=S.pick===hk?null:hk;draw();pick();return}
@@ -629,7 +632,7 @@ document.addEventListener('click',e=>{
   if(t.id==='tPlaces'||t.id==='tPlan'){S.tab=t.id==='tPlan'?'plan':'places';if(S.tab==='places'&&S.f[0]==='d')S.f='all';render();return}
   if(t.id==='zIn'||t.id==='zOut'){zoomAt(t.id==='zIn'?1.6:1/1.6);return}
   if(t.id==='zRe'){vr();draw();return}
-  if(t.id==='zCity'||t.id==='zAll'){vr();S.z=t.id==='zAll'?'all':'city';S.f='all';S.ty='all';S.must=false;S.q='';render();return}
+  if(t.id==='zCity'||t.id==='zAll'){vr();S.z=t.id==='zAll'?'all':'city';S.f='all';S.ty='all';S.must=false;S.night=false;S.q='';render();return}
   if(t.id==='copy'){
     const txt=DAYS.map(d=>{const it=P.filter(p=>String(S.day[p.id])===String(d));return it.length?`${d}일차\n`+it.map(p=>`- ${p.n} (${G[p.g].n})`).join('\n'):''}).filter(Boolean).join('\n\n')||'아직 배정된 일정이 없어요.';
     navigator.clipboard?.writeText(txt).then(()=>toast('복사했어요'),()=>toast('복사가 막혀 있어요'));return}
