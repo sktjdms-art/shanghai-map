@@ -346,11 +346,11 @@ gm:'중국 가정식. 동파육·마파두부, 와이탄 근처',
 dhc:'생전(군만두) 맛집. 바닥 바삭, 육즙 주의'
 };
 P.forEach(p=>{if(MM[p.id])p.m=MM[p.id];p.tr=TR[p.id]||''});
-P.forEach(p=>{if(WISH[p.id])p.m+=' · 💝 '+WISH[p.id]});
+P.forEach(p=>{if(WISH[p.id])p.m+=' · '+WISH[p.id]});
 TR.cdb='10·12호선 톈퉁루역 도보 10분 (와이바이두교 근처)';TR.msl='2·10호선 난징둥루역 도보 5분';TR.qz='2·10호선 난징둥루역 근처';byId.cdb.tr=TR.cdb;byId.msl.tr=TR.msl;byId.qz.tr=TR.qz;
 const trl=p=>p.tr?`<div class="tr">🚇 ${esc(p.tr)}</div>`:'';
 const RTL={3:'★★★ 꼭 가기',2:'★★ 추천',1:'★ 참고'};
-const rtb=p=>`<span class="rt rt${p.r}">${RTL[p.r]}</span>`+(p.w?`<span class="rt wish">💝 효은 위시</span>`:'');
+const rtb=p=>`<span class="rt rt${p.r}">${RTL[p.r]}</span>`;
 byId.swan.t='f';byId.swan.m='사천요리·바질 칵테일 맛집 (우캉루)';byId.swan.q='龙门阵茶屋川菜馆 武康路';
 // 후보 숙소 (1/2~1/5)
 const HT=[
@@ -454,7 +454,7 @@ function chips(){
   const ae=document.activeElement&&document.activeElement.id==='srch';
   if(!ae)$('types').innerHTML=(pl?TY.map(([k,n])=>`<button data-ty="${k}" aria-pressed="${S.ty===k}">${n}</button>`).join(''):'')+`<button class="must" data-must="1" aria-pressed="${S.must}">★★★ 꼭 가기만</button>`+(pl?`<input id="srch" type="search" placeholder="장소 검색" value="${esc(S.q)}" aria-label="장소 검색">`:'');
   else $('types').querySelectorAll('button').forEach(b=>{if(b.dataset.ty)b.setAttribute('aria-pressed',S.ty===b.dataset.ty);if(b.dataset.must)b.setAttribute('aria-pressed',S.must)});
-  const list=[['all','전체',''],['wish','💝 효은 위시',''],['fav','♥ 찜한 곳','#e6261f']];
+  const list=[['all','전체',''],['fav','♥ 찜한 곳','#e6261f']];
   if(S.tab==='plan')DAYS.forEach(d=>list.push(['d'+d,d+'일차','']));
   const SH={bund:'와이탄·예원',north:'북와이탄',lujia:'루자쭈이',xtd:'신천지',ffc:'우캉루',jingan:'징안',west:'홍차오',se:'디즈니',lego:'레고랜드',chain:'체인점',chk:'위치 미확인'};
   Object.entries(G).forEach(([k,g])=>list.push([k,SH[k]||g.n,g.c]));
