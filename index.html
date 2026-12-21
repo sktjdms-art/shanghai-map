@@ -281,6 +281,15 @@ const RT={wt:3,yy:3,njd:3,opt:3,wkl:3,wkm:3,xtd:3,hpc:3,dis:3,sht:3,tzf:3,nbp:3,
 const WISH={hjy:'웨이팅 필수',wkm:'',hkj:'마늘 룽샤. 밥·소면 추가 필수, 웨이팅에 중국 번호 필요할 수 있음',cdb:'시간 되면 꼭',drf:'',msl:'',qz:'',hdy:'',dyx:'',hspa:''};
 Object.keys(WISH).forEach(k=>{if(RT[k]<3)RT[k]=(RT[k]||1)+1;else if(!RT[k])RT[k]=2});
 P.forEach(p=>{p.r=RT[p.id]||1;p.w=p.id in WISH});
+// 서은 일정 (1/2~1/5)
+const PLAN={1:['yy','nx','njd','msl','wt','hpc','hdy','cdb'],2:['zjj','klg','xtd','wkm','wkl','m13','hjy','dyx'],3:['dis','dtw'],4:['nbp','egg','rmg','hkj','drf']};
+const DAYC={1:'#ff6a00',2:'#0a5cff',3:'#8b3fd9',4:'#00a05a'};
+const DAYT={1:'1/2 (토) 10시 도착 · 시내 야경',2:'1/3 (일) 수향마을 · 신천지 · 우캉',3:'1/4 (월) 디즈니',4:'1/5 (화) 오전 시내 · 17:45 출국'};
+const DAYN={1:'10시 도착 → 12시쯤 숙소에 짐 맡기기 → 점심 남상만두(예원) → 예원 → 난징동루·미니소랜드 → 와이탄. 해 지는 17시쯤 황푸강 유람선 → 저녁 홍딩옌 디너쇼 → 콘데 펍.',
+2:'아침 일찍 17호선으로 주가각(약 1시간, 배 타고 들어가기). 시내로 돌아와 임시정부(16시 30분 입장 마감, 월요일 휴관이라 이날) → 신천지 → 택시 10분 우캉맨션·우캉루 해 질 녘 사진 → 저녁 헌지우이치엔 → 마사지.',
+3:'11호선 디즈니역(난징동루에서 약 50분). 평일이라 덜 붐벼요. 저녁은 디즈니타운.',
+4:'17시 45분 출발이라 14시에는 숙소에서 공항으로 출발. 9시 북와이탄 스카이라인 → 인민광장 → 11시 점심 홍쿠이지아 → 따룬파 기념품 → 13시 30분 숙소에서 짐 찾기 → 공항(푸동이면 2호선+자기부상열차 약 1시간, 공항은 다시 확인).'};
+const ORD={};Object.entries(PLAN).forEach(([d,a])=>a.forEach((k,i)=>ORD[k]=i));
 const NIGHT=new Set(['wt','hpc','nbp','egg','yy','njd','wbd','zpl','post','opt','ph','cdb','bj','xtd','hdy']);P.forEach(p=>p.nt=NIGHT.has(p.id));
 // 교통편 (가까운 지하철역)
 const TR={
@@ -432,6 +441,7 @@ function boot(d){
   try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S.fav=o.fav||{};S.day=o.day||{}}catch(e){}
   for(const k in S.day)if(S.day[k]>4)delete S.day[k];
   if(d&&d.fav){S.fav=d.fav;S.day=d.day||{};S.f=d.f||'all';S.ty=d.ty||'all';S.tab=d.tab||'places';S.z=d.z||'city'}
+  try{if(window.claude&&!localStorage.getItem('plan-v1')){S.day={...S.day};Object.entries(PLAN).forEach(([d,a])=>a.forEach(k=>{if(!S.day[k])S.day[k]=+d}));localStorage.setItem('plan-v1','1');save()}}catch(e){}
   try{if(window.claude&&!localStorage.getItem('wish-merged-v1')){S.fav={...S.fav};Object.keys(WISH).forEach(k=>S.fav[k]=1);localStorage.setItem('wish-merged-v1','1');save()}}catch(e){}
   render();
 }
@@ -448,6 +458,7 @@ function visible(){
   else if(f==='fav')v=P.filter(p=>S.fav[p.id]);
   else if(f[0]==='d')v=P.filter(p=>String(S.day[p.id])===f.slice(1));
   else v=P.filter(p=>p.g===f);
+  if(S.tab==='plan'&&f==='all')v=v.filter(p=>S.day[p.id]);
   if(S.must)v=v.filter(p=>p.r===3);
   if(S.night)v=v.filter(p=>p.nt);
   if(S.q){const q=S.q.toLowerCase();v=v.filter(p=>(p.n+' '+p.q+' '+p.m+' '+G[p.g].n).toLowerCase().includes(q))}
@@ -460,7 +471,7 @@ function chips(){
   if(!ae)$('types').innerHTML=(pl?TY.map(([k,n])=>`<button data-ty="${k}" aria-pressed="${S.ty===k}">${n}</button>`).join(''):'')+`<button class="must" data-must="1" aria-pressed="${S.must}">★★★ 꼭 가기만</button><button class="must" data-night="1" aria-pressed="${S.night}">🌃 야경 명소</button>`+(pl?`<input id="srch" type="search" placeholder="장소 검색" value="${esc(S.q)}" aria-label="장소 검색">`:'');
   else $('types').querySelectorAll('button').forEach(b=>{if(b.dataset.ty)b.setAttribute('aria-pressed',S.ty===b.dataset.ty);if(b.dataset.must)b.setAttribute('aria-pressed',S.must);if(b.dataset.night)b.setAttribute('aria-pressed',S.night)});
   const list=[['all','전체',''],['fav','♥ 찜한 곳','#e6261f']];
-  if(S.tab==='plan')DAYS.forEach(d=>list.push(['d'+d,d+'일차','']));
+  if(S.tab==='plan')DAYS.forEach(d=>list.push(['d'+d,d+'일차',DAYC[d]]));
   const SH={bund:'와이탄·예원',north:'북와이탄',lujia:'루자쭈이',xtd:'신천지',ffc:'우캉루',jingan:'징안',west:'홍차오',se:'디즈니',lego:'레고랜드',chain:'체인점',chk:'위치 미확인'};
   Object.entries(G).forEach(([k,g])=>list.push([k,SH[k]||g.n,g.c]));
   const cn=k=>k==='all'?P.length:k==='wish'?P.filter(p=>p.w).length:k==='fav'?P.filter(p=>S.fav[p.id]).length:k[0]==='d'&&k.length===2?P.filter(p=>String(S.day[p.id])===k.slice(1)).length:P.filter(p=>p.g===k).length;
@@ -518,13 +529,14 @@ function plan(){
   let h=`<p class="sub" style="margin-top:16px">장소 리스트에서 일차를 고르면 여기에 모여요. 지금 ${tot}곳 배정됨.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" id="copy">일정 텍스트 복사</button><button class="btn" id="reset">일정 초기화</button></div>`;
   DAYS.forEach(d=>{
-    const it=P.filter(p=>String(S.day[p.id])===String(d));
+    const it=P.filter(p=>String(S.day[p.id])===String(d)).sort((a,b)=>(ORD[a.id]??99)-(ORD[b.id]??99));
     const gs=[...new Set(it.map(p=>p.g).filter(g=>g!=='chain'&&g!=='chk'))];
     const far=gs.filter(g=>['west','se','lego'].includes(g)).length&&gs.filter(g=>!['west','se','lego'].includes(g)).length;
-    h+=`<div class="day"><h3><span>${d}일차</span>${it.length?`<button class="btn" data-show="d${d}">지도에서 보기</button>`:''}</h3>
+    h+=`<div class="day"><h3><span><span class="dot" style="background:${DAYC[d]};width:14px;height:14px"></span> ${d}일차 <small style="font-weight:500;color:var(--mute)">${DAYT[d]}</small></span>${it.length?`<button class="btn" data-show="d${d}">지도에서 보기</button>`:''}</h3>
     ${gs.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;font-size:13px">${gs.map(g=>`<span class="tg"><span class="dot" style="background:${G[g].c};width:8px;height:8px"></span> ${esc(G[g].n)}</span>`).join('')}</div>`:''}
+    <p class="ds" style="margin:4px 0 6px">${DAYN[d]}</p>
     ${gs.length>3||far?`<div class="warn">동네가 많이 떨어져 있어요. 이동 시간을 넉넉히 잡거나 나눠보세요.</div>`:''}
-    ${it.length?`<ol>${it.map(p=>`<li>${esc(p.n)} <span class="tg">${T[p.t]}</span></li>`).join('')}</ol>`:'<p class="empty">아직 비어 있어요.</p>'}</div>`;
+    ${it.length?`<ol>${it.map(p=>`<li><b>${esc(p.n)}</b> <span class="tg">${T[p.t]}</span>${p.tr?`<div class="tr">🚇 ${esc(p.tr)}</div>`:''}</li>`).join('')}</ol>`:'<p class="empty">아직 비어 있어요.</p>'}</div>`;
   });
   const fav=P.filter(p=>S.fav[p.id]&&!S.day[p.id]);
   h+=`<h2>찜했지만 일차 미정</h2>${fav.length?fav.map(itemHTML).join(''):'<p class="empty">없어요.</p>'}`;
@@ -537,7 +549,7 @@ function draw(){
   const fit=S.f==='all'&&S.ty==='all'&&!S.must&&!S.night&&!S.q?(S.z==='city'?P.filter(p=>p.la&&p.lo>121.42&&p.lo<121.52&&p.la>31.19&&p.la<31.26):P.filter(p=>p.la)):pts;
   const nearF=fit.filter(p=>!['west','se','lego'].includes(p.g)),fit2=(fit===pts&&nearF.length)?nearF:fit;
   const base=fit2.length?fit2:P.filter(p=>p.la);
-  const fk=[S.f,S.ty,S.must,S.night,S.q,S.z].join('|');
+  const fk=[S.f,S.ty,S.must,S.night,S.q,S.z,S.tab].join('|');
   if(draw.fk!==fk||!draw.fb){draw.fk=fk;draw.fb=[Math.min(...base.map(p=>p.la)),Math.max(...base.map(p=>p.la)),Math.min(...base.map(p=>p.lo)),Math.max(...base.map(p=>p.lo))]}
   let [a,b,c,d]=draw.fb;
   const k=Math.cos(31.2*Math.PI/180);
@@ -580,7 +592,7 @@ function draw(){
   });
   s+=areas;
   inView.forEach(p=>{
-    const x=X(p.lo),y=Y(p.la),col=G[p.g].c,on=S.pick===p.id;
+    const byDay=(S.tab==='plan'||S.f[0]==='d')&&S.day[p.id],x=X(p.lo),y=Y(p.la),col=byDay?DAYC[S.day[p.id]]:G[p.g].c,on=S.pick===p.id;
     s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?9:p.r===3?8:6.5}" fill="${col}" stroke="${S.fav[p.id]?'#f2a900':'var(--bg)'}" stroke-width="${S.fav[p.id]?3:2}" data-p="${p.id}"><title>${esc(p.n)}</title></circle><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="transparent" data-p="${p.id}"/>`;
     if(showLbl||on||S.fav[p.id]||p.r===3||p.id==='rmg'||!core.has(p.id)){
       const lx=x+9,ly=y+4;
