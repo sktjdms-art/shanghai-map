@@ -67,7 +67,7 @@ header p{margin:6px 0 0;font-size:14px;opacity:.92}
   <div class="zoom"><button id="zCity" aria-pressed="true">시내</button><button id="zAll" aria-pressed="false">전체</button></div>
   <div class="gh" id="gh">두 손가락으로 지도를 움직이고 확대해요</div><div class="zb"><button id="zIn" aria-label="확대">+</button><button id="zOut" aria-label="축소">−</button><button id="zRe" aria-label="원래대로">⟲</button></div>
   <p class="note">점을 누르면 정보·사진·교통편이 떠요. 폰·탭에서는 두 손가락으로 이동·확대, PC는 드래그와 휠. 위치는 대략이라 정확한 위치는 지도 버튼으로 확인하세요.</p>
-  <details class="hw"><summary>🏠 숙소 비교 · 인민광장까지 JI 1.2km(20분) · SK 1.1km(15분)</summary><div id="hotels"></div></details>
+  <details class="hw"><summary>🏠 숙소 비교 · 인민광장까지 JI 와이탄 1.2km(20분) · JI 인민광장 0.7km(10분)</summary><div id="hotels"></div></details>
   <div id="pick"></div>
 </section>
 
@@ -298,7 +298,7 @@ const DAYN2={1:'10시 푸동 도착 → 택시 약 40분으로 디즈니 직행(
 4:'쇼핑 루트. 10시 티엔즈팡 골목 소품숍 → 택시 10분 난징동루(미니소랜드, 칭즈 핸드크림) → 따룬파에서 과자·술 기념품 → 13시 30분 숙소에서 짐 찾기 → 14시 공항 출발(푸동이면 약 1시간).'};
 // 이동 (출발>도착, _ = 숙소·공항)
 const LEG={
-'_>lll':'✈️ 10:00 푸동공항 도착 → 숙소: 🚕 택시 약 50분~1시간 (짐 있으면 추천) · 🚇 자기부상열차+2호선 약 1시간 10분. 짐 맡기고 🚶 도보 10분',
+'_>lll':'✈️ 10:00 푸동공항 도착 → 숙소: 🚕 택시 약 50분~1시간 (짐 있으면 추천) · 🚇 자기부상열차+2호선 약 1시간 10분. 짐 맡기고 🚶 도보 10~15분',
 'lll>rmg':'🚶 도보 15분 (난징루 따라 서쪽)','rmg>wt':'🚶 도보 25분, 난징동루 보행가를 쭉 걸으면 그 자체가 구경 · 🚇 2호선 1정거장+도보 10분',
 'wt>hdy':'🚶 도보 15분 (와이바이두교 건너 북와이탄) · 🚕 택시 5분','hdy>hpc':'🚕 택시 10~15분 (와이탄 선착장, 공연 끝나면 바로)',
 'hpc>nbp':'🚕 택시 10분','nbp>egg':'🚶 도보 5분','egg>cdb':'🚶 도보 10분','cdb>_':'🚕 숙소까지 택시 10분',
@@ -306,7 +306,7 @@ const LEG={
 'wkm>wkl':'🚶 도보 5분','wkl>m13':'🚶 도보 15분','m13>hjy':'🚶 도보 20분 · 🚕 택시 5분','hjy>yy':'🚕 택시 약 20분 · 🚇 10호선 자오퉁대학→예원 약 25분',
 'yy>dyx':'🚕 가까운 지점으로 택시 10분 안팎','dyx>_':'🚕 숙소까지 택시 10~15분',
 '_>dis':'🚕 택시 약 45분 (아침 일찍이면 추천) · 🚇 환승 1~2번, 11호선 디즈니역까지 약 1시간 10분','dis>dtw':'🚶 도보 10분','dtw>_':'🚕 숙소까지 택시 약 45분 · 🚇 11호선 막차 시간 확인',
-'_>klg':'🚇 10호선 난징동루→신천지 3정거장, 문 앞까지 약 20분 · 🚕 택시 10분','klg>xtd':'🚶 도보 3분','xtd>njd':'🚇 10호선 신천지→난징동루 약 15분',
+'_>klg':'🚕 택시 10분 (추천) · 🚇 10호선 신천지역 (와이탄 JI는 예원역, 인민광장 JI는 난징둥루역에서 타기)','klg>xtd':'🚶 도보 3분','xtd>njd':'🚇 10호선 신천지→난징동루 약 15분',
 'njd>msl':'🚶 도보 2분','msl>qz':'🚶 난징동루 보행가 안, 도보 5분 안팎','qz>hkj':'🚶 도보 15분 (인민광장 쪽) · 🚇 2호선 1정거장','hkj>drf':'🚕 가까운 지점으로 택시 10분 안팎',
 'drf>_':'13:30 숙소에서 짐 찾기 → 14:00 출발 → ✈️ 푸동공항: 🚕 택시 약 50분~1시간 · 🚇 2호선+자기부상열차 약 1시간. 17:45 출발이라 15:15 전 도착 목표'};
 const lg=k=>LEG[k]?`<div class="leg">${esc(LEG[k])}</div>`:'';
@@ -388,8 +388,8 @@ const rtb=p=>`<span class="rt rt${p.r}">${RTL[p.r]}</span>`+(p.nt?`<span class="
 byId.swan.t='f';byId.swan.m='사천요리·바질 칵테일 맛집 (우캉루)';byId.swan.q='龙门阵茶屋川菜馆 武康路';
 // 후보 숙소 (1/2~1/5)
 const HT=[
- {id:'ji',s:'JI 호텔',n:'JI 호텔 (와이탄 진링둥루)',zh:'全季酒店 上海外滩金陵东路店',c:'#ff6a00',la:31.2297,lo:121.4860,w:'도보 약 20분',tr:'지하철 14호선 예원역(호텔 앞) → 대세계역 1정거장 + 도보 5분, 택시 5분',bd:'와이탄 약 0.7km, 예원 바로 옆 · 河南南路33号',pr:'1박 161,270원 · 조식 포함 · 8.9점'},
- {id:'sk',s:'SK 루소',n:'SK 루소 호텔 (인민광장·난징루)',zh:'上海外滩南京路步行街SK简奢逅熙酒店',c:'#ff6a00',la:31.2403,lo:121.4765,w:'도보 약 15분',tr:'시짱중루 따라 남쪽으로 쭉, 난징동루역 약 0.8km',bd:'난징동루 보행가 0.4km, 와이탄 약 1.6km · 北京东路668号',pr:'1박 191,762원 · 9.4점 · 신규 오픈'}
+ {id:'ji',s:'JI 와이탄',n:'JI 호텔 (와이탄 진링둥루)',zh:'全季酒店 上海外滩金陵东路店',c:'#ff6a00',la:31.2297,lo:121.4860,w:'도보 약 20분',tr:'지하철 14호선 예원역(호텔 앞) → 대세계역 1정거장 + 도보 5분, 택시 5분',bd:'와이탄 약 0.7km, 예원 바로 옆 · 河南南路33号',pr:'1박 159,552원 · 8.9점 · 창밖으로 동방명주 보이는 방 있음'},
+ {id:'jp',s:'JI 인민광장',n:'JI 호텔 (상하이 인민광장)',zh:'全季酒店 上海人民广场店',c:'#ff6a00',la:31.2370,lo:121.4762,w:'도보 약 10분',tr:'1·2·8호선 인민광장역 도보 5분, 2·10호선 난징둥루역 약 0.9km',bd:'난징동루 보행가 바로 옆 · 西藏中路500号 (펑양루 근처)',pr:'1박 128,397원 · 조식 포함 · 9.5점 · 객실 2개×3박 총 770,380원'}
 ];
 const km=(a,b)=>Math.hypot((a.lo-b.lo)*Math.cos(31.23*Math.PI/180),a.la-b.la)*111.2;
 function hotels(){const r=byId.rmg;document.getElementById('hotels').innerHTML=HT.map(h=>`<button class="hc" data-h="${h.id}" style="border-color:${S.pick==='H:'+h.id?h.c:'var(--line)'}"><b><span class="hk">🏠</span>${esc(h.n)}</b><div class="hbig" style="color:${h.c}">직선 ${km(h,r).toFixed(1)}km · ${h.w}</div><small>${esc(h.tr)}<br>${esc(h.bd)}<br>${esc(h.pr)}</small></button>`).join('')}
