@@ -136,6 +136,7 @@ h2{font-size:20px;margin:22px 0 4px;display:flex;align-items:center;gap:8px;line
 .lk{display:flex;gap:10px;margin-top:4px;font-size:13px}
 .lk a{color:light-dark(#0a5cff,#7fb0ff);text-decoration:none;padding:4px 0}
 select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 8px;font-size:16px;min-height:40px}
+.alts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.alt{border:1.5px solid var(--line,#ccc);background:var(--card);border-radius:14px;padding:10px;font-size:17px;font-weight:700;cursor:pointer;text-align:left;color:inherit}.alt small{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px}.alt[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}.alt[aria-pressed=true] small{color:inherit;opacity:.8}
 .day{margin:18px 0;padding:14px;border-radius:14px;background:var(--card)}
 .day h3{margin:0 0 6px;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .day ol{margin:6px 0 0;padding-left:20px}
@@ -289,7 +290,15 @@ const DAYN={1:'10시 도착 → 12시쯤 숙소에 짐 맡기기 → 인민광�
 2:'아침 일찍 17호선으로 주가각(약 1시간, 배 타고 들어가기). 시내로 돌아와 임시정부(16시 30분 입장 마감, 월요일 휴관이라 이날) → 신천지 → 택시 10분 우캉맨션·우캉루 해 질 녘 사진 → 저녁 헌지우이치엔 → 마사지.',
 3:'11호선 디즈니역(난징동루에서 약 50분). 평일이라 덜 붐벼요. 저녁은 디즈니타운.',
 4:'쇼핑 루트, 전부 숙소 근처라 짐 찾기 쉬워요. 9시 예원·예원상성(기념품·전통 소품) → 이른 점심 남상만두 → 10호선 한 정거장 난징동루 쇼핑(미니소랜드, 칭즈 핸드크림) → 따룬파에서 과자·술 기념품 → 13시 30분 숙소에서 짐 찾기 → 14시 공항 출발(푸동이면 2호선+자기부상열차 약 1시간, 공항은 다시 확인).'};
-const ORD={};Object.entries(PLAN).forEach(([d,a])=>a.forEach((k,i)=>ORD[k]=i));
+const PLAN2={1:['dis','dtw'],2:['yy','nx','rmg','hkj','wt','hpc','hdy','nbp','egg','cdb'],3:['zjj','wkm','wkl','m13','xtd','hjy','dyx'],4:['tzf','njd','msl','qz','drf']};
+const DAYT2={1:'1/2 (토) 공항에서 바로 디즈니',2:'1/3 (일) 시내 하루 종일·야경',3:'1/4 (월) 수향마을 · 우캉 · 신천지',4:'1/5 (화) 쇼핑 데이 · 17:45 출국'};
+const DAYN2={1:'10시 푸동 도착 → 택시 약 40분으로 디즈니 직행(입구 밖 짐 보관소에 캐리어 맡기기, 큰 캐리어 가능한지 미리 확인) → 디즈니 → 저녁 디즈니타운 → 택시로 숙소(약 50분). 토요일이라 붐비니 얼리 입장·프리미어 액세스 고려하세요.',
+2:'9시 예원(아침이 덜 붐벼요) → 이른 점심 남상만두 → 인민광장 → 간식 홍쿠이지아 → 와이탄 산책 → 해 지는 17시쯤 황푸강 유람선 → 저녁 홍딩옌 디너쇼(북와이탄) → 북와이탄공원 야경 → 콘데 펍.',
+3:'아침 일찍 17호선으로 주가각(약 1시간) → 시내로 돌아와 우캉맨션·우캉루 → 신천지 → 저녁 헌지우이치엔 → 마사지. ⚠️ 임시정부는 월요일 휴관이라 이 안에서는 못 가요.',
+4:'쇼핑 루트. 10시 티엔즈팡 골목 소품숍 → 택시 10분 난징동루(미니소랜드, 칭즈 핸드크림) → 따룬파에서 과자·술 기념품 → 13시 30분 숙소에서 짐 찾기 → 14시 공항 출발(푸동이면 약 1시간).'};
+const ORD1={};Object.entries(PLAN).forEach(([d,a])=>a.forEach((k,i)=>ORD1[k]=i));
+const ORD2={};Object.entries(PLAN2).forEach(([d,a])=>a.forEach((k,i)=>ORD2[k]=i));
+const AP={1:{P:PLAN,T:DAYT,N:DAYN,O:ORD1},2:{P:PLAN2,T:DAYT2,N:DAYN2,O:ORD2}};
 const NIGHT=new Set(['wt','hpc','nbp','egg','yy','njd','wbd','zpl','post','opt','ph','cdb','bj','xtd','hdy']);P.forEach(p=>p.nt=NIGHT.has(p.id));
 // 교통편 (가까운 지하철역)
 const TR={
@@ -399,28 +408,30 @@ const LC={'1':'#e3002b','2':'#8cc220','10':'#c6afd4','11':'#871c2b'};
 const PK=[['인민공원',31.2335,121.4700,.0025],['푸싱공원',31.2180,121.4650,.0016],['중산공원',31.2215,121.4170,.0025],['세기공원',31.2160,121.5500,.0060],['루쉰공원',31.2725,121.4815,.0022]];
 const DS=[['징안구',31.2450,121.4500],['쉬후이구',31.1930,121.4500],['창닝구',31.2120,121.4020],['홍커우구',31.2660,121.4950],['푸동신구',31.2230,121.5250],['황푸구',31.2090,121.4840],['푸퉈구',31.2520,121.4250],['양푸구',31.2800,121.5250]];
 
-let S={fav:{},day:{},f:'all',ty:'all',tab:'places',z:'city',pick:null,must:false,night:false,q:''};
+let S={fav:{},dA:{1:{},2:{}},alt:'1',f:'all',ty:'all',tab:'places',z:'city',pick:null,must:false,night:false,q:''};
+Object.defineProperty(S,'day',{get(){return S.dA[S.alt]},set(v){S.dA[S.alt]=v}});
+try{const a=localStorage.getItem('shanghai-alt');if(a==='2')S.alt='2'}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='shanghai-plan-v1';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({fav:S.fav,day:S.day}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({fav:S.fav,day:S.dA[1],d2:S.dA[2]}))}catch(e){}}
 // 실시간 공유 (Claude 안에서 열었을 때만)
 let DB=null,SYNC='local',RO=false,EMPTY=false,FBON=false;
 const FB='https://shanghai-fcc12-default-rtdb.asia-southeast1.firebasedatabase.app';// HTML 파일용 Firebase Realtime Database 주소
 const SHARE_URL='https://sktjdms-art.github.io/shanghai-map/';
-function moveUI(){const m=document.getElementById('move');if(!m)return;const ids=[...new Set([...Object.keys(S.fav),...Object.keys(S.day)])].filter(k=>byId[k]);
+function moveUI(){const m=document.getElementById('move');if(!m)return;const ids=[...new Set([...Object.keys(S.fav),...Object.keys(S.dA[1])])].filter(k=>byId[k]);
   if(!window.claude){m.innerHTML='';return}
   if(!ids.length){m.innerHTML=`<a class="movebtn" href="${SHARE_URL}" target="_blank" rel="noopener">👉 일행과 같이 보는 공유 지도 열기</a>`;return}
-  const code=ids.map(k=>k+'.'+(S.fav[k]?1:0)+'.'+(+S.day[k]||0)).join('_');
+  const code=ids.map(k=>k+'.'+(S.fav[k]?1:0)+'.'+(+S.dA[1][k]||0)).join('_');
   m.innerHTML=`<a class="movebtn" href="${SHARE_URL}#imp=${code}" target="_blank" rel="noopener">➡️ 여기 찜·일정 ${ids.length}곳을 공유 지도에 합치기</a><div class="note" style="padding:0 16px 6px">이 Claude 지도의 찜은 이 기기에만 있어요. 일행과 같이 보는 건 공유 지도예요.</div>`}
 function syncUI(){moveUI();const e=document.getElementById('sync');if(!e)return;e.textContent=SYNC==='live'&&FBON?'🟢 실시간 공유 중 · 링크 가진 사람 모두 같이 편집':SYNC==='live'?(RO?'🟢 실시간 공유 보는 중 (보기 전용)':'🟢 실시간 공유 중 · 찜·일정이 모두에게 바로 보여요'):SYNC==='wait'?'⏳ 공유 목록 불러오는 중':'💾 이 기기에만 저장돼요';e.className='sync '+SYNC}
 const qw={};
 function share(ids){if(!(DB||FBON)||RO)return;
-  if(EMPTY){EMPTY=false;ids=[...new Set([...ids,...Object.keys(S.fav),...Object.keys(S.day)])]}
-  ids.forEach(id=>{const v={fav:!!S.fav[id],day:+S.day[id]||0};const run=()=>FBON?fetch(FB+'/plan/'+id+'.json',{method:'PUT',body:JSON.stringify(v)}).then(r=>{if(!r.ok)throw 0}).catch(()=>toast('저장 실패: 인터넷 연결을 확인해 주세요')):DB.doc('plan/'+id).set(v).catch(e=>{if(e&&e.code==='invalid_argument'){RO=true;syncUI();toast('보기 전용이라 이 기기에만 저장돼요')}});qw[id]=(qw[id]||Promise.resolve()).then(run)});}
+  if(EMPTY){EMPTY=false;ids=[...new Set([...ids,...Object.keys(S.fav),...Object.keys(S.dA[1]),...Object.keys(S.dA[2])])]}
+  ids.forEach(id=>{const v={fav:!!S.fav[id],day:+S.dA[1][id]||0,d2:+S.dA[2][id]||0};const run=()=>FBON?fetch(FB+'/plan/'+id+'.json',{method:'PUT',body:JSON.stringify(v)}).then(r=>{if(!r.ok)throw 0}).catch(()=>toast('저장 실패: 인터넷 연결을 확인해 주세요')):DB.doc('plan/'+id).set(v).catch(e=>{if(e&&e.code==='invalid_argument'){RO=true;syncUI();toast('보기 전용이라 이 기기에만 저장돼요')}});qw[id]=(qw[id]||Promise.resolve()).then(run)});}
 function fbStart(){if(!FB||window.claude||typeof EventSource==='undefined')return;FBON=true;SYNC='wait';syncUI();let data=null;
   let imp=null;try{const h=decodeURIComponent(location.hash);if(h.startsWith('#imp=')){imp=h.slice(5).split('_').map(x=>x.split('.')).filter(a=>byId[a[0]]);history.replaceState(null,'',location.pathname)}}catch(e){}
-  const doImp=()=>{if(!imp)return;const ids=[];imp.forEach(([k,f,d])=>{if(f==='1')S.fav[k]=1;if(+d>=1&&+d<=4)S.day[k]=+d;ids.push(k)});imp=null;EMPTY=false;save();share(ids);render();toast(ids.length+'곳을 가져왔어요')};
-  const apply=()=>{const fv={},dy={};const before=JSON.stringify([S.fav,S.day]);for(const[k,v]of Object.entries(data||{})){if(!byId[k]||!v||typeof v!=='object')continue;if(v.fav)fv[k]=1;if(+v.day>=1&&+v.day<=4)dy[k]=+v.day}const same=JSON.stringify([fv,dy])===before;S.fav=fv;S.day=dy;save();if(same&&SYNC==='live')return;SYNC='live';syncUI();render()};
+  const doImp=()=>{if(!imp)return;const ids=[];imp.forEach(([k,f,d])=>{if(f==='1')S.fav[k]=1;if(+d>=1&&+d<=4)S.dA[1][k]=+d;ids.push(k)});imp=null;EMPTY=false;save();share(ids);render();toast(ids.length+'곳을 가져왔어요')};
+  const apply=()=>{const fv={},dy={},d2={};const before=JSON.stringify([S.fav,S.dA]);for(const[k,v]of Object.entries(data||{})){if(!byId[k]||!v||typeof v!=='object')continue;if(v.fav)fv[k]=1;if(+v.day>=1&&+v.day<=4)dy[k]=+v.day;if(+v.d2>=1&&+v.d2<=4)d2[k]=+v.d2}const same=JSON.stringify([fv,{1:dy,2:d2}])===before;S.fav=fv;S.dA={1:dy,2:d2};save();if(same&&SYNC==='live')return;SYNC='live';syncUI();render()};
   const es=new EventSource(FB+'/plan.json');
   es.addEventListener('put',e=>{const m=JSON.parse(e.data),p=m.path.split('/').filter(Boolean);
     if(!p.length){if(!m.data){data={};EMPTY=true;SYNC='live';syncUI();setTimeout(doImp,0);return}data=m.data;EMPTY=false}
@@ -433,19 +444,20 @@ setTimeout(fbStart,0);
 (async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;DB=db;SYNC='wait';syncUI();
   const tm=setTimeout(()=>{if(SYNC==='wait'){SYNC='local';syncUI()}},10000);
   db.collection('plan').onSnapshot(q=>{if(q.metadata.fromCache&&q.empty)return;if(!q.metadata.fromCache)clearTimeout(tm);
-    if(q.empty){EMPTY=true}else{EMPTY=false;const fv={},dy={};q.docs.forEach(x=>{const v=x.data()||{};if(!byId[x.id])return;if(v.fav)fv[x.id]=1;if(+v.day>=1&&+v.day<=4)dy[x.id]=+v.day});S.fav=fv;S.day=dy;save()}
+    if(q.empty){EMPTY=true}else{EMPTY=false;const fv={},dy={},d2={};q.docs.forEach(x=>{const v=x.data()||{};if(!byId[x.id])return;if(v.fav)fv[x.id]=1;if(+v.day>=1&&+v.day<=4)dy[x.id]=+v.day;if(+v.d2>=1&&+v.d2<=4)d2[x.id]=+v.d2});S.fav=fv;S.dA={1:dy,2:d2};save()}
     SYNC='live';syncUI();render()},()=>{clearTimeout(tm);SYNC='local';syncUI()});
   const u=await window.claude.use('user');if(u&&u.can){const w=await u.can('data.write');if(w===false){RO=true;syncUI()}}
 }catch(e){}})();
 function boot(d){
-  try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S.fav=o.fav||{};S.day=o.day||{}}catch(e){}
-  for(const k in S.day)if(S.day[k]>4)delete S.day[k];
-  if(d&&d.fav){S.fav=d.fav;S.day=d.day||{};S.f=d.f||'all';S.ty=d.ty||'all';S.tab=d.tab||'places';S.z=d.z||'city'}
-  try{if(window.claude&&!localStorage.getItem('plan-v1')){S.day={...S.day};Object.entries(PLAN).forEach(([d,a])=>a.forEach(k=>{if(!S.day[k])S.day[k]=+d}));localStorage.setItem('plan-v1','1');save()}}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S.fav=o.fav||{};S.dA={1:o.day||{},2:o.d2||{}}}catch(e){}
+  for(const a of[1,2])for(const k in S.dA[a])if(S.dA[a][k]>4)delete S.dA[a][k];
+  if(d&&d.fav){S.fav=d.fav;S.dA=d.dA||{1:d.day||{},2:{}};S.f=d.f||'all';S.ty=d.ty||'all';S.tab=d.tab||'places';S.z=d.z||'city'}
+  try{if(window.claude&&!localStorage.getItem('plan-v1')){S.dA[1]={...S.dA[1]};Object.entries(PLAN).forEach(([d,a])=>a.forEach(k=>{if(!S.dA[1][k])S.dA[1][k]=+d}));localStorage.setItem('plan-v1','1');save()}}catch(e){}
+  try{if(window.claude&&!localStorage.getItem('plan2-v1')){S.dA[2]={...S.dA[2]};Object.entries(PLAN2).forEach(([d,a])=>a.forEach(k=>{if(!S.dA[2][k])S.dA[2][k]=+d}));localStorage.setItem('plan2-v1','1');save()}}catch(e){}
   try{if(window.claude&&!localStorage.getItem('wish-merged-v1')){S.fav={...S.fav};Object.keys(WISH).forEach(k=>S.fav[k]=1);localStorage.setItem('wish-merged-v1','1');save()}}catch(e){}
   render();
 }
-window.claude?.hot?.snapshot?.(()=>({fav:S.fav,day:S.day,f:S.f,ty:S.ty,tab:S.tab,z:S.z}));
+window.claude?.hot?.snapshot?.(()=>({fav:S.fav,dA:S.dA,f:S.f,ty:S.ty,tab:S.tab,z:S.z}));
 
 const $=i=>document.getElementById(i);
 const amap=q=>'https://uri.amap.com/search?keyword='+encodeURIComponent(q)+'&city=310000';
@@ -527,14 +539,15 @@ function places(){
 function plan(){
   const tot=Object.keys(S.day).filter(k=>S.day[k]).length;
   let h=`<p class="sub" style="margin-top:16px">장소 리스트에서 일차를 고르면 여기에 모여요. 지금 ${tot}곳 배정됨.</p>
+  <div class="alts" role="group" aria-label="일정 안 고르기"><button class="alt" data-alt="1" aria-pressed="${S.alt==='1'}">1안<small>시내 → 수향·우캉 → 디즈니 → 쇼핑</small></button><button class="alt" data-alt="2" aria-pressed="${S.alt==='2'}">2안<small>디즈니 → 시내 → 수향·우캉 → 쇼핑</small></button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" id="copy">일정 텍스트 복사</button><button class="btn" id="reset">일정 초기화</button></div>`;
   DAYS.forEach(d=>{
-    const it=P.filter(p=>String(S.day[p.id])===String(d)).sort((a,b)=>(ORD[a.id]??99)-(ORD[b.id]??99));
+    const it=P.filter(p=>String(S.day[p.id])===String(d)).sort((a,b)=>(AP[S.alt].O[a.id]??99)-(AP[S.alt].O[b.id]??99));
     const gs=[...new Set(it.map(p=>p.g).filter(g=>g!=='chain'&&g!=='chk'))];
     const far=gs.filter(g=>['west','se','lego'].includes(g)).length&&gs.filter(g=>!['west','se','lego'].includes(g)).length;
-    h+=`<div class="day"><h3><span><span class="dot" style="background:${DAYC[d]};width:14px;height:14px"></span> ${d}일차 <small style="font-weight:500;color:var(--mute)">${DAYT[d]}</small></span>${it.length?`<button class="btn" data-show="d${d}">지도에서 보기</button>`:''}</h3>
+    h+=`<div class="day"><h3><span><span class="dot" style="background:${DAYC[d]};width:14px;height:14px"></span> ${d}일차 <small style="font-weight:500;color:var(--mute)">${AP[S.alt].T[d]}</small></span>${it.length?`<button class="btn" data-show="d${d}">지도에서 보기</button>`:''}</h3>
     ${gs.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;font-size:13px">${gs.map(g=>`<span class="tg"><span class="dot" style="background:${G[g].c};width:8px;height:8px"></span> ${esc(G[g].n)}</span>`).join('')}</div>`:''}
-    <p class="ds" style="margin:4px 0 6px">${DAYN[d]}</p>
+    <p class="ds" style="margin:4px 0 6px">${AP[S.alt].N[d]}</p>
     ${gs.length>3||far?`<div class="warn">동네가 많이 떨어져 있어요. 이동 시간을 넉넉히 잡거나 나눠보세요.</div>`:''}
     ${it.length?`<ol>${it.map(p=>`<li><b>${esc(p.n)}</b> <span class="tg">${T[p.t]}</span>${p.tr?`<div class="tr">🚇 ${esc(p.tr)}</div>`:''}</li>`).join('')}</ol>`:'<p class="empty">아직 비어 있어요.</p>'}</div>`;
   });
@@ -648,8 +661,9 @@ document.addEventListener('click',e=>{
   if(t.id==='zIn'||t.id==='zOut'){zoomAt(t.id==='zIn'?1.6:1/1.6);return}
   if(t.id==='zRe'){vr();draw();return}
   if(t.id==='zCity'||t.id==='zAll'){vr();S.z=t.id==='zAll'?'all':'city';S.f='all';S.ty='all';S.must=false;S.night=false;S.q='';render();return}
+  const al=t.closest&&t.closest('[data-alt]');if(al){S.alt=al.dataset.alt;try{localStorage.setItem('shanghai-alt',S.alt)}catch(e){}draw.fk=null;render();toast(S.alt+'안 일정을 보고 있어요');return}
   if(t.id==='copy'){
-    const txt=DAYS.map(d=>{const it=P.filter(p=>String(S.day[p.id])===String(d));return it.length?`${d}일차\n`+it.map(p=>`- ${p.n} (${G[p.g].n})`).join('\n'):''}).filter(Boolean).join('\n\n')||'아직 배정된 일정이 없어요.';
+    const txt=`${S.alt}안\n\n`+DAYS.map(d=>{const it=P.filter(p=>String(S.day[p.id])===String(d));return it.length?`${d}일차\n`+it.map(p=>`- ${p.n} (${G[p.g].n})`).join('\n'):''}).filter(Boolean).join('\n\n')||'아직 배정된 일정이 없어요.';
     navigator.clipboard?.writeText(txt).then(()=>toast('복사했어요'),()=>toast('복사가 막혀 있어요'));return}
   if(t.id==='reset'){if(t.dataset.ok){const ks=Object.keys(S.day);S.day={};save();share(ks);render();toast('일정을 비웠어요')}else{t.dataset.ok=1;t.textContent='한 번 더 누르면 초기화';setTimeout(()=>{t.textContent='일정 초기화';delete t.dataset.ok},3000)}}
 });
@@ -657,7 +671,7 @@ document.addEventListener('change',e=>{
   const id=e.target.dataset.day;if(!id)return;
   e.target.value?S.day[id]=+e.target.value:delete S.day[id];save();share([id]);
   if(S.tab==='plan'||S.f[0]==='d')render();else{draw();pick();const o=document.querySelector(`#it-${id} select`);if(o)o.value=e.target.value}
-  toast(e.target.value?`${byId[id].n} → ${e.target.value}일차`:'미정으로 바꿨어요');
+  toast(e.target.value?`${byId[id].n} → ${S.alt}안 ${e.target.value}일차`:'미정으로 바꿨어요');
 });
 document.addEventListener('input',e=>{if(e.target.id!=='srch')return;S.q=e.target.value.trim();S.pick=null;vr();$('main').innerHTML=S.tab==='places'?places():plan();draw()});
 const ro=new ResizeObserver(()=>draw());ro.observe($('map'));
