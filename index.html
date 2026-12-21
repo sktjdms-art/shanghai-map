@@ -141,6 +141,7 @@ select{border:1px solid var(--line);background:var(--bg);border-radius:8px;paddi
 .day{margin:18px 0;padding:14px;border-radius:14px;background:var(--card)}
 .day h3{margin:0 0 6px;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .day ol{margin:6px 0 0;padding-left:20px}
+.day li.vx b{color:#ff6a00}
 .day li{margin:3px 0}
 .warn{font-size:13px;color:var(--red);font-weight:700}
 .btn{border:1.5px solid var(--ink);background:var(--bg);border-radius:20px;padding:6px 14px;font-size:14px;cursor:pointer;min-height:40px}
@@ -299,6 +300,7 @@ const DAYN2={1:'10시 푸동 도착 → 택시 약 40분으로 디즈니 직행(
 4:'쇼핑 루트. 10시 티엔즈팡 골목 소품숍 → 택시 10분 난징동루(미니소랜드, 칭즈 핸드크림) → 따룬파에서 과자·술 기념품 → 13시 30분 숙소에서 짐 찾기 → 14시 공항 출발(푸동이면 약 1시간).'};
 // 이동 (출발>도착, _ = 숙소·공항)
 const LEG={
+'AIR>HOTEL':'🚕 택시 약 50분~1시간 (짐 있으면 추천) · 🚇 자기부상열차+2호선 약 1시간 10분','HOTEL>AIR':'🚕 14:00 출발, 택시 약 50분~1시간 · 🚇 2호선+자기부상열차 약 1시간',
 '_>rmg':'✈️ 10:00 푸동공항 도착 → 숙소: 🚕 택시 약 50분~1시간 (짐 있으면 추천) · 🚇 자기부상열차+2호선 약 1시간 10분 → 🧳 숙소 프런트에 짐 맡기기 (체크인은 오후, 짐은 미리 맡아줘요) → 🚶 인민광장까지 도보 10~20분','rmg>lll':'🚶 도보 15분 (난징동루 따라 동쪽)','lll>yy':'🚇 10호선 난징둥루→예원 1정거장 약 10분 · 🚕 택시 10분','yy>wt':'🚶 도보 15분 (와이탄 따라 북쪽)','wt>nbp':'🚶 도보 20~25분, 와이탄 따라 북쪽 → 외백도교 건너기 (그 자체가 야경 산책)','egg>hdy':'🚶 도보 5분','hpc>cdb':'🚶 와이탄 따라 북쪽 도보 15분 · 🚕 택시 5분',
 'lll>rmg':'🚶 도보 15분 (난징루 따라 서쪽)','rmg>wt':'🚶 도보 25분, 난징동루 보행가를 쭉 걸으면 그 자체가 구경 · 🚇 2호선 1정거장+도보 10분',
 'wt>yy':'🚶 도보 15분 (와이탄 따라 남쪽)','yy>hdy':'🚕 택시 약 15분 (18:30 공연 전 도착)','wt>hdy':'🚶 와이탄 따라 북쪽 → 외백도교 건너 도보 20분 (그 자체가 야경 산책) · 🚕 택시 5분','hdy>hpc':'🚕 택시 10~15분 (와이탄 선착장, 공연 끝나면 바로)',
@@ -313,12 +315,14 @@ const LEG={
 // 숙소별 일정 (요일 구성은 같고 순서·이동만 다름)
 const HOT={
 jp:{n:'JI 인민광장',O:{},L:{
+ 'HOTEL>rmg':'🚶 도보 10분','drf>HOTEL':'🚶 숙소 근처라 바로',
  '_>rmg':'✈️ 10:00 푸동공항 도착 → 숙소: 🚕 택시 약 50분~1시간 (짐 있으면 추천) · 🚇 자기부상열차+2호선 약 1시간 10분 → 🧳 숙소 프런트에 짐 맡기기 (체크인은 오후, 짐은 미리 맡아줘요) → 🚶 인민광장까지 도보 10분',
  '_>m13':'🚇 1호선 인민광장→창수루역 약 15분 + 도보 10분 · 🚕 택시 약 20분',
  '_>wkm':'🚕 택시 약 20분 (추천) · 🚇 1호선 창수루역 + 도보 약 15분',
  '_>klg':'🚇 10호선 난징둥루→신천지역 약 15분 · 🚕 택시 10분',
  'dyx>_':'🚕 숙소까지 택시 10~15분','dtw>_':'🚕 숙소까지 택시 약 45분 · 🚇 11호선 막차 시간 확인'},N:{}},
 ji:{n:'JI 와이탄',O:{1:['lll','rmg','yy','wt','hdy','hpc','cdb'],4:['klg','xtd','hkj','msl','qz','njd','drf']},L:{
+ 'HOTEL>lll':'🚶 도보 15분','drf>HOTEL':'🚕 택시 10분 안팎',
  '_>lll':'✈️ 10:00 푸동공항 도착 → 숙소: 🚕 택시 약 50분~1시간 (짐 있으면 추천) · 🚇 자기부상열차+2호선 약 1시간 10분 → 🧳 숙소 프런트에 짐 맡기기 (체크인은 오후, 짐은 미리 맡아줘요) → 🚶 라이라이까지 도보 15분',
  'lll>rmg':'🚶 도보 15분 (난징동루 따라 서쪽)','rmg>yy':'🚕 택시 10분 · 🚇 14호선 대세계→예원 1정거장 (숙소 바로 옆이라 잠깐 쉬어가도 좋아요)',
  '_>m13':'🚕 택시 약 20분 (추천) · 🚇 10호선 예원역→상하이도서관역 약 20분 + 도보 10분',
@@ -329,7 +333,8 @@ ji:{n:'JI 와이탄',O:{1:['lll','rmg','yy','wt','hdy','hpc','cdb'],4:['klg','xt
  N:{1:'숙소가 와이탄·예원 쪽이라 점심 먹고 서쪽 끝(인민광장)을 찍고 돌아오는 동선. 10시 도착 → 11시 30분~12시 숙소 도착, 프런트에 짐만 맡기기(체크인은 오후) → 점심 라이라이샤오롱(꼭!) → 인민광장 → 예원(숙소 옆) → 와이탄 따라 북쪽으로 걸으며 해 질 녘(17시쯤) 야경 → 외백도교 건너 18:30 홍딩옌 디너쇼(약 20:10 종료) → 택시로 와이탄 선착장, 21시쯤 크루즈(마지막 배 시간 확인하고 미리 예약) → 와이탄 따라 걸어 콘데 펍.',
   4:'신천지 → 인민광장 → 난징동루를 서→동으로 걸어 숙소 쪽으로 돌아오는 동선. 10시 임시정부(월요일 휴관이라 화요일에) → 바로 옆 신천지 → 택시 10분 인민광장 홍쿠이지아 점심(마늘 룽샤) → 보행가 따라 동쪽으로 쇼핑(미니소랜드, 칭즈 핸드크림, 난징동루) → 따룬파에서 과자·술 기념품 → 13시 30분 짐 찾기 → 14시 공항 출발(푸동이면 택시 약 50분~1시간).'}}};
 const HL=k=>HOT[S.ht].L[k]??LEG[k];
-const lg=k=>HL(k)?`<div class="leg">${esc(HL(k))}</div>`:'';
+const lgn=id=>id==='_'||id==='HOTEL'?'숙소':id==='AIR'?'공항':(byId[id]?byId[id].n.replace(/\s*\(.*\)/,''):id);
+const lg=k=>{const t=HL(k);if(!t)return'';const[a,b]=k.split('>');return`<div class="leg"><b>${esc(lgn(a))} → ${esc(lgn(b))}</b> · ${esc(t)}</div>`};
 const ordOf=d=>{const a=HOT[S.ht].O[d]||PLAN[d]||[];const o={};a.forEach((k,i)=>o[k]=i);return o};
 const ORD1={};Object.entries(PLAN).forEach(([d,a])=>a.forEach((k,i)=>ORD1[k]=i));
 const ORD2={};Object.entries(PLAN2).forEach(([d,a])=>a.forEach((k,i)=>ORD2[k]=i));
@@ -582,8 +587,12 @@ function plan(){
     h+=`<div class="day"><h3><span><span class="dot" style="background:${DAYC[d]};width:14px;height:14px"></span> ${d}일차 <small style="font-weight:500;color:var(--mute)">${AP[S.alt].T[d]}</small></span>${it.length?`<button class="btn" data-show="d${d}">지도에서 보기</button>`:''}</h3>
     ${gs.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;font-size:13px">${gs.map(g=>`<span class="tg"><span class="dot" style="background:${G[g].c};width:8px;height:8px"></span> ${esc(G[g].n)}</span>`).join('')}</div>`:''}
     <p class="ds" style="margin:4px 0 6px">${HOT[S.ht].N[d]??DAYN[d]}</p>
-    ${gs.length>3||far?`<div class="warn">동네가 많이 떨어져 있어요. 이동 시간을 넉넉히 잡거나 나눠보세요.</div>`:''}
-    ${it.length?lg('_>'+it[0].id)+`<ol>${it.map((p,i)=>`<li><b>${esc(p.n)}</b> <span class="tg">${T[p.t]}</span>${p.tr?`<div class="tr">🚇 ${esc(p.tr)}</div>`:''}${it[i+1]?lg(p.id+'>'+it[i+1].id):''}</li>`).join('')}</ol>`+lg(it[it.length-1].id+'>_'):'<p class="empty">아직 비어 있어요.</p>'}</div>`;
+    ${gs.length>3||far?`<div class="warn">동네가 많이 떨어져 있어요. 이동 시간을 넉넉히 잡거나 나눠보세요.</div>`:''}`;
+    const hn=HT.find(x=>x.id===S.ht)||HT[0];
+    const rows=it.map(p=>({id:p.id,n:esc(p.n),tg:T[p.t],tr:p.tr}));
+    if(+d===1&&rows.length)rows.unshift({id:'AIR',n:'✈️ 푸동공항 도착',tg:'10:00'},{id:'HOTEL',n:'🏠 '+esc(hn.n),tg:'짐 맡기기',tr:hn.bd});
+    if(+d===4&&rows.length)rows.push({id:'HOTEL',n:'🏠 '+esc(hn.n),tg:'13:30 짐 찾기'},{id:'AIR',n:'✈️ 푸동공항',tg:'17:45 출발 · 15:15 전 도착'});
+    h+=`${rows.length?lg('_>'+rows[0].id)+`<ol>${rows.map((p,i)=>`<li${p.id==='AIR'||p.id==='HOTEL'?' class="vx"':''}><b>${p.n}</b> <span class="tg">${p.tg}</span>${p.tr?`<div class="tr">${p.id==='HOTEL'?'📍 ':'가까운 역: '}${esc(p.tr)}</div>`:''}${rows[i+1]?lg(p.id+'>'+rows[i+1].id):''}</li>`).join('')}</ol>`+lg(rows[rows.length-1].id+'>_'):'<p class="empty">아직 비어 있어요.</p>'}</div>`;
   });
   const fav=P.filter(p=>S.fav[p.id]&&!S.day[p.id]);
   h+=`<h2>찜했지만 일차 미정</h2>${fav.length?fav.map(itemHTML).join(''):'<p class="empty">없어요.</p>'}`;
