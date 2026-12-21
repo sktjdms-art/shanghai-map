@@ -651,7 +651,7 @@ function draw(){
     labs+=`<text class="an" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" style="fill:${col}">${esc(nm)}</text>`;
   });
   s+=areas;
-  if(S.tab==='plan'||S.f[0]==='d'){const hn=HT.find(x=>x.id===S.ht)||HT[0];const ds=S.f[0]==='d'?[+S.f.slice(1)]:DAYS;
+  if(S.f[0]==='d'){const hn=HT.find(x=>x.id===S.ht)||HT[0];const ds=S.f[0]==='d'?[+S.f.slice(1)]:DAYS;
     ds.forEach(d=>{const od=ordOf(d);const it=P.filter(p=>p.la&&String(S.day[p.id])===String(d)).sort((a,b)=>(od[a.id]??99)-(od[b.id]??99));if(!it.length)return;
       const far=p=>['west','se','lego'].includes(p.g);const ptsR=[hn,...it,hn];let dp='';
       for(let i=0;i<ptsR.length;i++){const q=ptsR[i],x=X(q.lo),y=Y(q.la);dp+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
@@ -668,7 +668,7 @@ function draw(){
     }
   });
   {const R=byId.rmg,rx=X(R.lo),ry=Y(R.la);
-   if(!(S.tab==='plan'||S.f[0]==='d'))HT.forEach(h=>{const x=X(h.lo),y=Y(h.la);s+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${h.c}" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" style="pointer-events:none"/>`;
+   if(S.f[0]!=='d')HT.forEach(h=>{const x=X(h.lo),y=Y(h.la);s+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${h.c}" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" style="pointer-events:none"/>`;
      if(!far)s+=`<text class="hd" x="${((x+rx)/2+6).toFixed(1)}" y="${((y+ry)/2-4).toFixed(1)}" style="fill:${h.c}">${h.s} ${km(h,R).toFixed(1)}km · ${h.w}</text>`});
    HT.forEach(h=>{const x=X(h.lo),y=Y(h.la),on=S.pick==='H:'+h.id,r=on?15:12;
      s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${h.c}" stroke="var(--bg)" stroke-width="2.5" style="pointer-events:none"/><path d="M${(x-7).toFixed(1)} ${(y+0.5).toFixed(1)}L${x.toFixed(1)} ${(y-6.5).toFixed(1)}L${(x+7).toFixed(1)} ${(y+0.5).toFixed(1)}Z" fill="#fff" style="pointer-events:none"/><rect x="${(x-4.5).toFixed(1)}" y="${y.toFixed(1)}" width="9" height="6.5" fill="#fff"/><rect x="${(x-1.3).toFixed(1)}" y="${(y+2.5).toFixed(1)}" width="2.6" height="4" fill="${h.c}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="transparent" data-h="${h.id}"><title>${esc(h.n)}</title></circle>`;
