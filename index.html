@@ -506,7 +506,7 @@ function boot(d){
   try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S.fav=o.fav||{};S.dA={1:o.day||{},2:o.d2||{}}}catch(e){}
   for(const a of[1,2])for(const k in S.dA[a])if(S.dA[a][k]>4)delete S.dA[a][k];
   if(d&&d.fav){S.fav=d.fav;S.dA=d.dA||{1:d.day||{},2:{}};S.f=d.f||'all';S.ty=d.ty||'all';S.tab=d.tab||'places';S.z=d.z||'city'}
-  try{if(window.claude&&!localStorage.getItem('plan-v4')){S.dA[1]={};Object.entries(PLAN).forEach(([d,a])=>a.forEach(k=>{S.dA[1][k]=+d}));localStorage.setItem('plan-v4','1');save()}}catch(e){}
+  try{if(window.claude&&localStorage.getItem('plan-ver')!==JSON.stringify(PLAN)){S.dA[1]={};Object.entries(PLAN).forEach(([d,a])=>a.forEach(k=>{S.dA[1][k]=+d}));localStorage.setItem('plan-ver',JSON.stringify(PLAN));save()}}catch(e){}
   try{if(window.claude&&!localStorage.getItem('wish-merged-v1')){S.fav={...S.fav};Object.keys(WISH).forEach(k=>S.fav[k]=1);localStorage.setItem('wish-merged-v1','1');save()}}catch(e){}
   try{if(/^#(plan|일정)/.test(decodeURIComponent(location.hash)))S.tab='plan'}catch(e){}
   render();
@@ -621,14 +621,14 @@ function draw(){
   let pts=visible().filter(p=>p.la);
   const fit=S.f==='all'&&S.ty==='all'&&!S.must&&!S.night&&!S.q?(S.z==='city'?P.filter(p=>p.la&&p.lo>121.42&&p.lo<121.52&&p.la>31.19&&p.la<31.26):P.filter(p=>p.la)):pts;
   const nearF=fit.filter(p=>!['west','se','lego'].includes(p.g)),fit2=(fit===pts&&nearF.length)?nearF:fit;
-  const base=fit2.length?fit2:P.filter(p=>p.la);
-  const fk=[S.f,S.ty,S.must,S.night,S.q,S.z,S.tab].join('|');
+  let base=fit2.length?fit2:P.filter(p=>p.la);if(S.f[0]==='d'){const hn=HT.find(x=>x.id===S.ht)||HT[0];base=[...base,hn]}
+  const fk=[S.f,S.ty,S.must,S.night,S.q,S.z,S.tab,S.ht].join('|');
   if(draw.fk!==fk||!draw.fb){draw.fk=fk;draw.fb=[Math.min(...base.map(p=>p.la)),Math.max(...base.map(p=>p.la)),Math.min(...base.map(p=>p.lo)),Math.max(...base.map(p=>p.lo))]}
   let [a,b,c,d]=draw.fb;
   const k=Math.cos(31.2*Math.PI/180);
   let sw=Math.max((d-c)*k,0.025),sh=Math.max(b-a,0.025);const cx=(c+d)/2,cy=(a+b)/2;
-  const pad=36;const sc=Math.min((W-pad*2)/sw,(H-pad*2)/sh);
-  const Z=V.z;const X=lo=>W/2+(lo-cx)*k*sc*Z+V.x,Y=la=>H/2-(la-cy)*sc*Z+V.y;
+  const pad=36,pr=76;const sc=Math.min((W-pad-pr)/sw,(H-pad*2)/sh);
+  const Z=V.z;const X=lo=>(W+pad-pr)/2+(lo-cx)*k*sc*Z+V.x,Y=la=>H/2-(la-cy)*sc*Z+V.y;
   const pts2=arr=>arr.map(([la,lo])=>X(lo).toFixed(1)+','+Y(la).toFixed(1)).join(' ');
   const rw=Math.max(5,Math.min(40,0.0035*sc*Z));
   let s='';const far=sc*Z*0.02<34;
@@ -745,7 +745,7 @@ const ro=new ResizeObserver(()=>draw());ro.observe($('map'));
 let rafId=0;function sd(){if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;draw()})}
 function zoomAt(f,px,py){const svg=$('map'),W=svg.clientWidth,H=svg.clientHeight;px??=W/2;py??=H/2;
   const nz=Math.max(.12,Math.min(40,V.z*f));f=nz/V.z;
-  V.x=(V.x+W/2-px)*f-(W/2-px);V.y=(V.y+H/2-py)*f-(H/2-py);V.z=nz;sd()}
+  V.x=(V.x+(W-40)/2-px)*f-((W-40)/2-px);V.y=(V.y+H/2-py)*f-(H/2-py);V.z=nz;sd()}
 const drag={pts:new Map(),moved:false,d0:0};
 {const m=$('map');
  const pos=e=>{const r=m.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
