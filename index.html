@@ -142,6 +142,7 @@ select{border:1px solid var(--line);background:var(--bg);border-radius:8px;paddi
 .day h3{margin:0 0 6px;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .day ol{margin:6px 0 0;padding-left:20px}
 .day li.vx b{color:#ff6a00}
+.cp{display:inline-flex;align-items:center;gap:4px;margin:3px 0 0 6px;padding:2px 8px;border:1px solid var(--line,#ccc);border-radius:12px;background:light-dark(#fff,#24262b);color:inherit;font-size:13px;cursor:pointer;min-height:28px;vertical-align:middle}.day li .cp{margin-left:0}.cp span{font-size:12px}
 .day li{margin:3px 0}
 .warn{font-size:13px;color:var(--red);font-weight:700}
 .btn{border:1.5px solid var(--ink);background:var(--bg);border-radius:20px;padding:6px 14px;font-size:14px;cursor:pointer;min-height:40px}
@@ -176,7 +177,7 @@ const TY=[['all','전체 종류'],['s','여행지'],['f','식당'],['d','카페�
 // id, 이름, 검색어(한자), 그룹, 종류, 메모, 위도, 경도
 const P=[
 ['wt','와이탄','外滩','bund','s','야경·점등식. 해 질 무렵 추천',31.2400,121.4903],
-['hpc','황푸강 유람선','黄浦江游览','bund','s','해 질 무렵 타면 야경까지',31.2296,121.4963],
+['hpc','황푸강 유람선','十六铺码头','bund','s','해 질 무렵 타면 야경까지',31.2296,121.4963],
 ['hpg','황푸공원','黄浦公园','bund','s','와이탄 북쪽 끝',31.2430,121.4905],
 ['tun','와이탄 해저관광터널','外滩观光隧道','bund','s','와이탄과 푸동을 잇는 터널',31.2415,121.4893],
 ['njd','난징동루','南京东路','bund','s','번화가·쇼핑. 밤이 더 화려해요',31.2368,121.4790],
@@ -184,14 +185,14 @@ const P=[
 ['hism','상하이역사박물관','上海市历史博物馆','bund','s','인민광장 옆',31.2338,121.4695],
 ['yy','예원','豫园','bund','s','전통 정원과 야경',31.2272,121.4920],
 ['nx','남상만두','南翔馒头店','bund','f','예원 안. 샤오롱바오 추천, 웨이팅은 금방 빠져요',31.2277,121.4912],
-['lll','라이라이샤오롱','莱莱小笼 天津路504号','bund','f','샤오롱바오',31.2390,121.4788],
-['hkj','홍쿠이지아 (인민광장점)','红盔甲 人民广场店 金陵东路500号','bund','f','가재 요리. 다 손질해줘서 먹기 편해요',31.2296,121.4782],
+['lll','라이라이샤오롱','莱莱小笼(天津路店)','bund','f','샤오롱바오',31.2390,121.4788],
+['hkj','홍쿠이지아 (인민광장점)','红盔甲(人民广场店)','bund','f','가재 요리. 다 손질해줘서 먹기 편해요',31.2296,121.4782],
 ['wbd','외백도교','外白渡桥','north','s','',31.2447,121.4888],
 ['zpl','자푸루교','乍浦路桥','north','s','',31.2448,121.4855],
 ['nbp','북와이탄공원','北外滩滨江绿地','north','s','와이탄과 푸동 스카이라인을 한눈에',31.2468,121.4965],
 ['egg','북와이탄 계란조형','北外滩小巨蛋','north','s','',31.2478,121.4990],
 ['post','우체국박물관','上海邮政博物馆','north','s','',31.2452,121.4832],
-['hdy','홍딩옌·루화강남 (공연 식당)','白玉兰广场','north','f','강남 테마 디너쇼. 360° 파노라마 무대 공연을 보며 코스 식사. 북와이탄 백옥란광장, Trip.com 예약',31.2500,121.4985],
+['hdy','홍딩옌·루화강남 (공연 식당)','鸿鼎宴 白玉兰广场','north','f','강남 테마 디너쇼. 360° 파노라마 무대 공연을 보며 코스 식사. 북와이탄 백옥란광장, Trip.com 예약',31.2500,121.4985],
 ['cdb','콘데 펍 (CONDE Pub)','CONDE Pub 黄浦路60号','north','f','야경이 예쁜 펍. 와이탄·푸동 뷰 보며 한잔',31.2457,121.4905],
 ['msl','미니소랜드','MINISO LAND 南京东路','bund','m','난징동루 대형 캐릭터숍. 인민광장~난징동루 핫플',31.2362,121.4790],
 ['qz','칭즈 핸드크림숍','QINGZHI 青栀 南京东路','bund','m','향 좋은 핸드크림 기념품숍. 난징동루 쪽, 위치는 지도 버튼으로 확인'],
@@ -219,7 +220,7 @@ const P=[
 ['afl','안푸루','安福路','ffc','s','',31.2165,121.4425],
 ['ykl','용캉루','永康路','ffc','s','',31.2085,121.4490],
 ['m13','13de marzo (공돌이 카페)','13DE MARZO 安福路','ffc','d','커피 주문하면 곰인형. 주말 웨이팅 길어요',31.2170,121.4445],
-['hjy','헌지우이치엔 (우캉맨션점)','很久以前羊肉串 武康路','ffc','f','양꼬치. 부추무침·우유식빵 필수',31.2058,121.4382],
+['hjy','헌지우이치엔 (우캉맨션점)','很久以前羊肉串(武康路店)','ffc','f','양꼬치. 부추무침·우유식빵 필수',31.2058,121.4382],
 ['swan','스완시티즌','Swan Citizen 武康路','ffc','s','우캉루 산책 코스',31.2075,121.4380],
 ['alb','Albaluz','Albaluz 武康路','ffc','d','테라스 카페',31.2100,121.4400],
 ['ali','알리메타리','Alimentari 上海','ffc','d','브런치',31.2195,121.4475],
@@ -236,7 +237,7 @@ const P=[
 ['sha','홍차오공항','上海虹桥国际机场','west','t','',31.1979,121.3363],
 ['pl','판롱티엔디','蟠龙天地','west','s','도심 속 수향마을',31.1885,121.3010],
 ['zjj','주가각','朱家角古镇','west','s','근교 수향마을. 반나절',31.1110,121.0560],
-['dis','디즈니랜드','上海迪士尼度假区','se','s','지하철 11호선. 평일·오후 입장 팁',31.1440,121.6570],
+['dis','디즈니랜드','上海迪士尼乐园','se','s','지하철 11호선. 평일·오후 입장 팁',31.1440,121.6570],
 ['dtw','디즈니타운','迪士尼小镇','se','m','디즈니 밖 쇼핑·식사',31.1478,121.6645],
 ['zoo','상하이야생동물원','上海野生动物园','se','s','',31.0560,121.7230],
 ['pvg','푸동공항','上海浦东国际机场','se','t','',31.1440,121.8050],
@@ -418,8 +419,8 @@ const rtb=p=>`<span class="rt rt${p.r}">${RTL[p.r]}</span>`+(p.nt?`<span class="
 byId.swan.t='f';byId.swan.m='사천요리·바질 칵테일 맛집 (우캉루)';byId.swan.q='龙门阵茶屋川菜馆 武康路';
 // 후보 숙소 (1/2~1/5)
 const HT=[
- {id:'ji',s:'JI 와이탄',n:'JI 호텔 (와이탄 진링둥루)',zh:'全季酒店 上海外滩金陵东路店',c:'#ff6a00',la:31.2315,lo:121.4857,w:'도보 약 20분',tr:'지하철 14호선 예원역(호텔 앞) → 대세계역 1정거장 + 도보 5분, 택시 5분',bd:'와이탄 약 0.9km, 예원 약 0.7km(도보 10~15분) · 河南南路33号 (진링둥루·허난난루 교차로 근처)',pr:'1박 159,552원 · 8.9점 · 창밖으로 동방명주 보이는 방 있음'},
- {id:'jp',s:'JI 인민광장',n:'JI 호텔 (상하이 인민광장)',zh:'全季酒店 上海人民广场店',c:'#ff6a00',la:31.2370,lo:121.4762,w:'도보 약 10분',tr:'1·2·8호선 인민광장역 도보 5분, 2·10호선 난징둥루역 약 0.9km',bd:'난징동루 보행가 바로 옆 · 西藏中路500号 (펑양루 근처)',pr:'1박 128,397원 · 조식 포함 · 9.5점 · 객실 2개×3박 총 770,380원'}
+ {id:'ji',s:'JI 와이탄',n:'JI 호텔 (와이탄 진링둥루)',zh:'全季酒店(上海外滩金陵东路店)',c:'#ff6a00',la:31.2315,lo:121.4857,w:'도보 약 20분',tr:'지하철 14호선 예원역(호텔 앞) → 대세계역 1정거장 + 도보 5분, 택시 5분',bd:'와이탄 약 0.9km, 예원 약 0.7km(도보 10~15분) · 河南南路33号 (진링둥루·허난난루 교차로 근처)',pr:'1박 159,552원 · 8.9점 · 창밖으로 동방명주 보이는 방 있음'},
+ {id:'jp',s:'JI 인민광장',n:'JI 호텔 (상하이 인민광장)',zh:'全季酒店(上海人民广场店)',c:'#ff6a00',la:31.2370,lo:121.4762,w:'도보 약 10분',tr:'1·2·8호선 인민광장역 도보 5분, 2·10호선 난징둥루역 약 0.9km',bd:'난징동루 보행가 바로 옆 · 西藏中路500号 (펑양루 근처)',pr:'1박 128,397원 · 조식 포함 · 9.5점 · 객실 2개×3박 총 770,380원'}
 ];
 const km=(a,b)=>Math.hypot((a.lo-b.lo)*Math.cos(31.23*Math.PI/180),a.la-b.la)*111.2;
 function hotels(){const r=byId.rmg;document.getElementById('hotels').innerHTML=HT.map(h=>`<button class="hc" data-h="${h.id}" style="border-color:${S.pick==='H:'+h.id?h.c:'var(--line)'}"><b><span class="hk">🏠</span>${esc(h.n)}</b><div class="hbig" style="color:${h.c}">직선 ${km(h,r).toFixed(1)}km · ${h.w}</div><small>${esc(h.tr)}<br>${esc(h.bd)}<br>${esc(h.pr)}</small></button>`).join('')}
@@ -562,11 +563,14 @@ const PHA={wbd:"hpg",egg:"nbp"};
 const phOf=p=>PH[p.id]?p.id:PHA[p.id];
 const ILA={bj:'nbp',egg:'nbp',ph:'nbp',wbd:'wt',hpg:'wt',dtw:'dis',tun:'wt',xjh:null};
 const thumb=(p,big)=>{const ph=phOf(p);if(ph)return `<button class="th phb${big?' big':''}" data-lb="${p.id}" aria-label="${esc(p.n)} 사진 크게 보기"><img src="${PHD[ph]}" alt="" loading="lazy"></button>`;const il=ILL[p.id]||ILL[ILA[p.id]];return il?`<a class="th ill${big?' big':''}" href="${nv(p)}" target="_blank" rel="noopener" aria-label="${esc(p.n)} 사진 보기"><svg viewBox="0 0 64 64">${il}</svg><span class="cap">사진</span></a>`:`<a class="th${big?' big':''}" href="${nv(p)}" target="_blank" rel="noopener" style="background:${G[p.g].c}" aria-label="${esc(p.n)} 사진 보기"><svg viewBox="0 0 24 24"><path d="${IC[p.t]}"/></svg><span>사진</span></a>`};
+const cpb=q=>`<button class="cp" data-cp="${esc(q)}" aria-label="${esc(q)} 복사">${esc(q)} <span>📋</span></button>`;
+function copyTxt(t){const ok=()=>toast(`복사했어요: ${t} → 가오더에 붙여넣기`);const fb=()=>{try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();r?ok():toast('복사가 막혀 있어요. 길게 눌러 복사해 주세요')}catch(e){toast('복사가 막혀 있어요')}};
+  navigator.clipboard?navigator.clipboard.writeText(t).then(ok,fb):fb()}
 function itemHTML(p){
   const d=S.day[p.id]||'';
   return `<div class="it" id="it-${p.id}">
    ${thumb(p)}
-   <div><div class="nm">${esc(p.n)}${rtb(p)}${p.q&&!/^[A-Za-z]/.test(p.q)?`<span class="zh">${esc(p.q)}</span>`:''}</div>
+   <div><div class="nm">${esc(p.n)}${rtb(p)}${p.q?cpb(p.q):''}</div>
    <div class="ds"><span class="tg">${T[p.t]}</span>${esc(p.m)}</div>${trl(p)}
    <div class="lk"><a href="${nv(p)}" target="_blank" rel="noopener">사진</a>${p.q?`<a href="${amap(p.q)}" target="_blank" rel="noopener">가오더 지도</a><a href="${gmap(p.q)}" target="_blank" rel="noopener">구글 지도</a>`:''}</div></div>
    <div class="side"><button class="star" data-star="${p.id}" aria-pressed="${!!S.fav[p.id]}" aria-label="찜하기">${S.fav[p.id]?'♥':'♡'}</button>
@@ -592,11 +596,11 @@ function plan(){
     h+=`<div class="day"><h3><span><span class="dot" style="background:${DAYC[d]};width:14px;height:14px"></span> ${d}일차 <small style="font-weight:500;color:var(--mute)">${AP[S.alt].T[d]}</small></span>${it.length?`<button class="btn" data-show="d${d}">지도에서 보기</button>`:''}</h3>
     ${gs.length>3||far?`<div class="warn">동네가 많이 떨어져 있어요. 이동 시간을 넉넉히 잡거나 나눠보세요.</div>`:''}`;
     const hn=HT.find(x=>x.id===S.ht)||HT[0];
-    const rows=it.map(p=>({id:p.id,n:esc(p.n),tg:WHEN[p.id]||T[p.t],tr:p.tr}));
-    if(rows.length){const H=tg=>({id:'HOTEL',n:'🏠 숙소 · '+esc(hn.n),tg});
+    const rows=it.map(p=>({id:p.id,n:esc(p.n),tg:WHEN[p.id]||T[p.t],tr:p.tr,q:p.q}));
+    if(rows.length){const H=tg=>({id:'HOTEL',n:'🏠 숙소 · '+esc(hn.n),tg,q:hn.zh});
       rows.unshift(H(+d===1?'짐 맡기기':'출발'));if(+d===1)rows.unshift({id:'AIR',n:'✈️ 푸동공항 도착',tg:'10:00'});
       rows.push(H(+d===4?'13:30 짐 찾기':'돌아오기'));if(+d===4)rows.push({id:'AIR',n:'✈️ 푸동공항',tg:'17:45 출발 · 15:15 전 도착'})}
-    h+=`${rows.length?lg('_>'+rows[0].id)+`<ol>${rows.map((p,i)=>`<li${p.id==='AIR'||p.id==='HOTEL'?' class="vx"':''}><b>${p.n}</b> <span class="tg">${p.tg}</span>${p.tr?`<div class="tr">${p.id==='HOTEL'?'📍 ':'가까운 역: '}${esc(p.tr)}</div>`:''}${rows[i+1]?lg(p.id+'>'+rows[i+1].id):''}</li>`).join('')}</ol>`+lg(rows[rows.length-1].id+'>_'):'<p class="empty">아직 비어 있어요.</p>'}</div>`;
+    h+=`${rows.length?lg('_>'+rows[0].id)+`<ol>${rows.map((p,i)=>`<li${p.id==='AIR'||p.id==='HOTEL'?' class="vx"':''}><b>${p.n}</b> <span class="tg">${p.tg}</span>${p.q?'<br>'+cpb(p.q):p.id==='AIR'?'<br>'+cpb('浦东国际机场'):''}${p.tr?`<div class="tr">${p.id==='HOTEL'?'📍 ':'가까운 역: '}${esc(p.tr)}</div>`:''}${rows[i+1]?lg(p.id+'>'+rows[i+1].id):''}</li>`).join('')}</ol>`+lg(rows[rows.length-1].id+'>_'):'<p class="empty">아직 비어 있어요.</p>'}</div>`;
   });
   const fav=P.filter(p=>S.fav[p.id]&&!S.day[p.id]);
   h+=`<h2>찜했지만 일차 미정</h2>${fav.length?fav.map(itemHTML).join(''):'<p class="empty">없어요.</p>'}`;
@@ -714,6 +718,7 @@ document.addEventListener('click',e=>{
   if(t.id==='zIn'||t.id==='zOut'){zoomAt(t.id==='zIn'?1.6:1/1.6);return}
   if(t.id==='zRe'){vr();draw();return}
   if(t.id==='zCity'||t.id==='zAll'){vr();S.z=t.id==='zAll'?'all':'city';S.f='all';S.ty='all';S.must=false;S.night=false;S.q='';render();return}
+  if(t.dataset&&t.dataset.cp){copyTxt(t.dataset.cp);return}
   if(t.dataset&&t.dataset.ht){S.ht=t.dataset.ht;try{localStorage.setItem('shanghai-ht',S.ht)}catch(e){}if(FBON&&!RO)fetch(FB+'/plan/_ht.json',{method:'PUT',body:JSON.stringify({v:S.ht})}).catch(()=>{});render();toast(HOT[S.ht].n+' 기준 일정이에요');return}
   if(t.id==='copy'){
     const txt=`🏠 ${HOT[S.ht].n} 기준\n\n`+DAYS.map(d=>{const od=ordOf(d);const it=P.filter(p=>String(S.day[p.id])===String(d)).sort((a,b)=>(od[a.id]??99)-(od[b.id]??99));return it.length?`${d}일차\n`+it.map(p=>`- ${p.n} (${G[p.g].n})`).join('\n'):''}).filter(Boolean).join('\n\n')||'아직 배정된 일정이 없어요.';
