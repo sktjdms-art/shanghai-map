@@ -60,7 +60,7 @@ header p{margin:6px 0 0;font-size:14px;opacity:.92}
 #map .hl{font-size:12px;font-weight:900}
 #map .hd{font-size:11px;font-weight:700}
 </style>
-<div class="areabar"><div id="sync" class="sync local">💾 이 기기에만 저장돼요</div><div class="lbl">📍 동네 골라 보기 <small>누르면 지도와 리스트가 그 동네만 보여줘요</small></div><div class="chips wrapc" id="chips"></div></div>
+<div class="areabar"><div id="sync" class="sync local">💾 이 기기에만 저장돼요</div><div id="move"></div><div class="lbl">📍 동네 골라 보기 <small>누르면 지도와 리스트가 그 동네만 보여줘요</small></div><div class="chips wrapc" id="chips"></div></div>
 <section class="mapbox">
   <svg id="map" role="img" aria-label="상하이 장소 지도"></svg>
   <div class="zoom"><button id="zCity" aria-pressed="true">시내</button><button id="zAll" aria-pressed="false">전체</button></div>
@@ -81,6 +81,7 @@ header p{margin:6px 0 0;font-size:14px;opacity:.92}
 #types{flex-wrap:wrap;overflow:visible;padding-top:8px;padding-bottom:8px}
 .areabar{padding-top:8px;background:var(--bg)}
 .sync{margin:0 16px 6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;display:inline-block;background:var(--card);color:var(--mute)}.sync.live{background:light-dark(#e3f7e8,#173222);color:light-dark(#1a7f37,#7ee2a0)}
+.movebtn{display:inline-block;margin:0 16px 8px;padding:8px 14px;border-radius:20px;background:#e6261f;color:#fff;font-weight:700;font-size:14px;text-decoration:none}
 .areabar .lbl{padding:0 16px;font-weight:900;font-size:15px}
 .areabar .lbl small{font-weight:400;color:var(--mute);font-size:12px;margin-left:4px}
 .chips .cnt{font-size:11px;opacity:.7}
@@ -394,17 +395,25 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({fav:S.fav,day:S.day
 // 실시간 공유 (Claude 안에서 열었을 때만)
 let DB=null,SYNC='local',RO=false,EMPTY=false,FBON=false;
 const FB='https://shanghai-fcc12-default-rtdb.asia-southeast1.firebasedatabase.app';// HTML 파일용 Firebase Realtime Database 주소
-function syncUI(){const e=document.getElementById('sync');if(!e)return;e.textContent=SYNC==='live'&&FBON?'🟢 실시간 공유 중 · 링크 가진 사람 모두 같이 편집':SYNC==='live'?(RO?'🟢 실시간 공유 보는 중 (보기 전용)':'🟢 실시간 공유 중 · 찜·일정이 모두에게 바로 보여요'):SYNC==='wait'?'⏳ 공유 목록 불러오는 중':'💾 이 기기에만 저장돼요';e.className='sync '+SYNC}
+const SHARE_URL='https://sktjdms-art.github.io/shanghai-map/';
+function moveUI(){const m=document.getElementById('move');if(!m)return;const ids=[...new Set([...Object.keys(S.fav),...Object.keys(S.day)])].filter(k=>byId[k]);
+  if(!window.claude||!ids.length){m.innerHTML='';return}
+  const code=ids.map(k=>k+'.'+(S.fav[k]?1:0)+'.'+(+S.day[k]||0)).join('_');
+  m.innerHTML=`<a class="movebtn" href="${SHARE_URL}#imp=${code}" target="_blank" rel="noopener">➡️ 내 찜·일정 ${ids.length}곳을 공유 링크로 옮기기</a>`}
+function syncUI(){moveUI();const e=document.getElementById('sync');if(!e)return;e.textContent=SYNC==='live'&&FBON?'🟢 실시간 공유 중 · 링크 가진 사람 모두 같이 편집':SYNC==='live'?(RO?'🟢 실시간 공유 보는 중 (보기 전용)':'🟢 실시간 공유 중 · 찜·일정이 모두에게 바로 보여요'):SYNC==='wait'?'⏳ 공유 목록 불러오는 중':'💾 이 기기에만 저장돼요';e.className='sync '+SYNC}
 const qw={};
 function share(ids){if(!(DB||FBON)||RO)return;
   if(EMPTY){EMPTY=false;ids=[...new Set([...ids,...Object.keys(S.fav),...Object.keys(S.day)])]}
   ids.forEach(id=>{const v={fav:!!S.fav[id],day:+S.day[id]||0};const run=()=>FBON?fetch(FB+'/plan/'+id+'.json',{method:'PUT',body:JSON.stringify(v)}).then(r=>{if(!r.ok)throw 0}).catch(()=>toast('저장 실패: 인터넷 연결을 확인해 주세요')):DB.doc('plan/'+id).set(v).catch(e=>{if(e&&e.code==='invalid_argument'){RO=true;syncUI();toast('보기 전용이라 이 기기에만 저장돼요')}});qw[id]=(qw[id]||Promise.resolve()).then(run)});}
 function fbStart(){if(!FB||window.claude||typeof EventSource==='undefined')return;FBON=true;SYNC='wait';syncUI();let data=null;
+  let imp=null;try{const h=decodeURIComponent(location.hash);if(h.startsWith('#imp=')){imp=h.slice(5).split('_').map(x=>x.split('.')).filter(a=>byId[a[0]]);history.replaceState(null,'',location.pathname)}}catch(e){}
+  const doImp=()=>{if(!imp)return;const ids=[];imp.forEach(([k,f,d])=>{if(f==='1')S.fav[k]=1;if(+d>=1&&+d<=4)S.day[k]=+d;ids.push(k)});imp=null;EMPTY=false;save();share(ids);render();toast(ids.length+'곳을 가져왔어요')};
   const apply=()=>{const fv={},dy={};for(const[k,v]of Object.entries(data||{})){if(!byId[k]||!v||typeof v!=='object')continue;if(v.fav)fv[k]=1;if(+v.day>=1&&+v.day<=4)dy[k]=+v.day}S.fav=fv;S.day=dy;save();SYNC='live';syncUI();render()};
   const es=new EventSource(FB+'/plan.json');
   es.addEventListener('put',e=>{const m=JSON.parse(e.data),p=m.path.split('/').filter(Boolean);
-    if(!p.length){if(!m.data){data={};EMPTY=true;SYNC='live';syncUI();return}data=m.data;EMPTY=false}
+    if(!p.length){if(!m.data){data={};EMPTY=true;SYNC='live';syncUI();setTimeout(doImp,0);return}data=m.data;EMPTY=false}
     else{data=data||{};if(p.length===1)data[p[0]]=m.data;else data[p[0]]={...(data[p[0]]||{}),[p[1]]:m.data}}apply()});
+  es.addEventListener('put',()=>setTimeout(doImp,0));
   es.addEventListener('patch',e=>{const m=JSON.parse(e.data),p=m.path.split('/').filter(Boolean);data=data||{};if(!p.length)Object.assign(data,m.data);else data[p[0]]={...(data[p[0]]||{}),...m.data};apply()});
   es.onerror=()=>{if(SYNC==='wait'){SYNC='local';syncUI()}};
   setTimeout(()=>{if(SYNC==='wait'){SYNC='local';syncUI()}},10000)}
@@ -597,7 +606,7 @@ function pick(){
 
 function render(){
   $('tPlaces').setAttribute('aria-selected',S.tab==='places');$('tPlan').setAttribute('aria-selected',S.tab==='plan');
-  chips();$('main').innerHTML=S.tab==='places'?places():plan();draw();pick();
+  chips();$('main').innerHTML=S.tab==='places'?places():plan();draw();pick();moveUI();
 }
 
 function toast(t){const e=$('toast');e.textContent=t;e.className='on';clearTimeout(toast.h);toast.h=setTimeout(()=>e.className='',1600)}
