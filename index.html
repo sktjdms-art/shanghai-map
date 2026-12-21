@@ -410,7 +410,7 @@ function share(ids){if(!(DB||FBON)||RO)return;
 function fbStart(){if(!FB||window.claude||typeof EventSource==='undefined')return;FBON=true;SYNC='wait';syncUI();let data=null;
   let imp=null;try{const h=decodeURIComponent(location.hash);if(h.startsWith('#imp=')){imp=h.slice(5).split('_').map(x=>x.split('.')).filter(a=>byId[a[0]]);history.replaceState(null,'',location.pathname)}}catch(e){}
   const doImp=()=>{if(!imp)return;const ids=[];imp.forEach(([k,f,d])=>{if(f==='1')S.fav[k]=1;if(+d>=1&&+d<=4)S.day[k]=+d;ids.push(k)});imp=null;EMPTY=false;save();share(ids);render();toast(ids.length+'곳을 가져왔어요')};
-  const apply=()=>{const fv={},dy={};for(const[k,v]of Object.entries(data||{})){if(!byId[k]||!v||typeof v!=='object')continue;if(v.fav)fv[k]=1;if(+v.day>=1&&+v.day<=4)dy[k]=+v.day}S.fav=fv;S.day=dy;save();SYNC='live';syncUI();render()};
+  const apply=()=>{const fv={},dy={};const before=JSON.stringify([S.fav,S.day]);for(const[k,v]of Object.entries(data||{})){if(!byId[k]||!v||typeof v!=='object')continue;if(v.fav)fv[k]=1;if(+v.day>=1&&+v.day<=4)dy[k]=+v.day}const same=JSON.stringify([fv,dy])===before;S.fav=fv;S.day=dy;save();if(same&&SYNC==='live')return;SYNC='live';syncUI();render()};
   const es=new EventSource(FB+'/plan.json');
   es.addEventListener('put',e=>{const m=JSON.parse(e.data),p=m.path.split('/').filter(Boolean);
     if(!p.length){if(!m.data){data={};EMPTY=true;SYNC='live';syncUI();setTimeout(doImp,0);return}data=m.data;EMPTY=false}
@@ -536,7 +536,9 @@ function draw(){
   const fit=S.f==='all'&&S.ty==='all'&&!S.must&&!S.night&&!S.q?(S.z==='city'?P.filter(p=>p.la&&p.lo>121.42&&p.lo<121.52&&p.la>31.19&&p.la<31.26):P.filter(p=>p.la)):pts;
   const nearF=fit.filter(p=>!['west','se','lego'].includes(p.g)),fit2=(fit===pts&&nearF.length)?nearF:fit;
   const base=fit2.length?fit2:P.filter(p=>p.la);
-  let a=Math.min(...base.map(p=>p.la)),b=Math.max(...base.map(p=>p.la)),c=Math.min(...base.map(p=>p.lo)),d=Math.max(...base.map(p=>p.lo));
+  const fk=[S.f,S.ty,S.must,S.night,S.q,S.z].join('|');
+  if(draw.fk!==fk||!draw.fb){draw.fk=fk;draw.fb=[Math.min(...base.map(p=>p.la)),Math.max(...base.map(p=>p.la)),Math.min(...base.map(p=>p.lo)),Math.max(...base.map(p=>p.lo))]}
+  let [a,b,c,d]=draw.fb;
   const k=Math.cos(31.2*Math.PI/180);
   let sw=Math.max((d-c)*k,0.025),sh=Math.max(b-a,0.025);const cx=(c+d)/2,cy=(a+b)/2;
   const pad=36;const sc=Math.min((W-pad*2)/sw,(H-pad*2)/sh);
@@ -646,15 +648,16 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id!=='srch')return;S.q=e.target.value.trim();S.pick=null;vr();$('main').innerHTML=S.tab==='places'?places():plan();draw()});
 const ro=new ResizeObserver(()=>draw());ro.observe($('map'));
+let rafId=0;function sd(){if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;draw()})}
 function zoomAt(f,px,py){const svg=$('map'),W=svg.clientWidth,H=svg.clientHeight;px??=W/2;py??=H/2;
   const nz=Math.max(.12,Math.min(40,V.z*f));f=nz/V.z;
-  V.x=(V.x+W/2-px)*f-(W/2-px);V.y=(V.y+H/2-py)*f-(H/2-py);V.z=nz;draw()}
+  V.x=(V.x+W/2-px)*f-(W/2-px);V.y=(V.y+H/2-py)*f-(H/2-py);V.z=nz;sd()}
 const drag={pts:new Map(),moved:false,d0:0};
 {const m=$('map');
  const pos=e=>{const r=m.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  m.addEventListener('pointerdown',e=>{drag.pts.set(e.pointerId,pos(e));drag.moved=false;drag.d0=0;if(drag.pts.size===1)drag.start=pos(e)});
  m.addEventListener('pointermove',e=>{if(!drag.pts.has(e.pointerId))return;const prev=drag.pts.get(e.pointerId),cur=pos(e);
-   if(drag.pts.size===1){const dx=cur[0]-prev[0],dy=cur[1]-prev[1];if(Math.hypot(cur[0]-drag.start[0],cur[1]-drag.start[1])>6){if(!drag.moved){drag.moved=true;try{m.setPointerCapture(e.pointerId)}catch(_){}}V.x+=dx;V.y+=dy;drag.pts.set(e.pointerId,cur);draw()}}
+   if(drag.pts.size===1){const dx=cur[0]-prev[0],dy=cur[1]-prev[1];if(Math.hypot(cur[0]-drag.start[0],cur[1]-drag.start[1])>6){if(!drag.moved){drag.moved=true;try{m.setPointerCapture(e.pointerId)}catch(_){}}V.x+=dx;V.y+=dy;drag.pts.set(e.pointerId,cur);sd()}}
    else{drag.pts.set(e.pointerId,cur);const [a,b]=[...drag.pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);drag.moved=true;if(drag.d0)zoomAt(d/drag.d0,(a[0]+b[0])/2,(a[1]+b[1])/2);drag.d0=d}});
  const up=e=>{drag.pts.delete(e.pointerId);drag.d0=0;if(!drag.pts.size)setTimeout(()=>drag.moved=false,0)};
  m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);
