@@ -88,6 +88,7 @@ header p{margin:6px 0 0;font-size:14px;opacity:.92}
 .chips .cnt{font-size:11px;opacity:.7}
 .chips input{flex:1 1 140px;min-width:120px;border:1.5px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 12px;font-size:16px;min-height:38px}
 .chips .must[aria-pressed=true]{background:#e6261f;border-color:#e6261f;color:#fff}
+.leg{font-size:13px;margin:6px 0 8px -20px;padding:4px 10px;border-left:3px solid var(--mute);color:var(--mute);background:light-dark(#f4f4f5,#1f2125);border-radius:0 8px 8px 0}
 .tr{font-size:13px;margin-top:3px;color:light-dark(#1d4ed8,#8fb4ff)}
 .tr b{font-weight:700}
 details.hw{margin:0 16px 12px}details.hw summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0;min-height:36px}
@@ -284,7 +285,7 @@ P.forEach(p=>{p.r=RT[p.id]||1;p.w=p.id in WISH});
 // 서은 일정 (1/2~1/5)
 const PLAN={1:['lll','rmg','wt','hdy','hpc','nbp','egg','cdb'],2:['zjj','wkm','wkl','m13','hjy','yy','dyx'],3:['dis','dtw'],4:['klg','xtd','njd','msl','qz','hkj','drf']};
 const DAYC={1:'#ff6a00',2:'#0a5cff',3:'#8b3fd9',4:'#00a05a'};
-const DAYT={1:'1/2 (토) 10시 도착 · 시내·야경',2:'1/3 (일) 수향마을 · 우캉 · 예원 야경',3:'1/4 (월) 디즈니',4:'1/5 (화) 신천지 · 쇼핑 · 17:45 출국'};
+const DAYT={1:'1/2 (토) 공항 10시 도착 · 시내·야경',2:'1/3 (일) 수향마을 · 우캉 · 예원 야경',3:'1/4 (월) 디즈니',4:'1/5 (화) 신천지 · 쇼핑 · 17:45 출국'};
 const DAYN={1:'10시 도착 → 12시쯤 숙소에 짐 맡기기 → 점심 라이라이샤오롱(꼭!, 줄 서는 곳이라 12시 전후 도착 추천) → 인민광장 → 와이탄 산책(쇼핑은 마지막 날로) → 18시 30분 홍딩옌 디너쇼(북와이탄, 저녁 공연 약 18:30~20:10) → 택시 10~15분으로 와이탄 선착장 → 21시쯤 황푸강 야경 크루즈(밤 배는 보통 20:30~21:30 사이가 마지막이라 21시 이전 배로 미리 예약) → 북와이탄공원 야경 → 콘데 펍.',
 2:'아침 일찍 17호선으로 주가각(약 1시간, 배 타고 들어가기) → 시내로 돌아와 우캉맨션·우캉루 해 질 녘 사진 → 저녁 헌지우이치엔(웨이팅 필수) → 택시 15분 예원 야경(불 켜진 예원 거리) → 시간 되면 마사지.',
 3:'11호선 디즈니역(난징동루에서 약 50분). 평일이라 덜 붐벼요. 저녁은 디즈니타운.',
@@ -295,6 +296,20 @@ const DAYN2={1:'10시 푸동 도착 → 택시 약 40분으로 디즈니 직행(
 2:'9시 예원(아침이 덜 붐벼요) → 이른 점심 남상만두 → 인민광장 → 간식 홍쿠이지아 → 와이탄 산책 → 18시 30분 홍딩옌 디너쇼(북와이탄, 저녁 공연 약 18:30~20:10) → 택시 10~15분으로 와이탄 선착장 → 21시쯤 황푸강 야경 크루즈(밤 배는 보통 20:30~21:30 사이가 마지막이라 21시 이전 배로 미리 예약) → 북와이탄공원 야경 → 콘데 펍.',
 3:'아침 일찍 17호선으로 주가각(약 1시간) → 시내로 돌아와 우캉맨션·우캉루 → 신천지 → 저녁 헌지우이치엔 → 마사지. ⚠️ 임시정부는 월요일 휴관이라 이 안에서는 못 가요.',
 4:'쇼핑 루트. 10시 티엔즈팡 골목 소품숍 → 택시 10분 난징동루(미니소랜드, 칭즈 핸드크림) → 따룬파에서 과자·술 기념품 → 13시 30분 숙소에서 짐 찾기 → 14시 공항 출발(푸동이면 약 1시간).'};
+// 이동 (출발>도착, _ = 숙소·공항)
+const LEG={
+'_>lll':'✈️ 10:00 푸동공항 도착 → 숙소: 🚕 택시 약 50분~1시간 (짐 있으면 추천) · 🚇 자기부상열차+2호선 약 1시간 10분. 짐 맡기고 🚶 도보 10분',
+'lll>rmg':'🚶 도보 15분 (난징루 따라 서쪽)','rmg>wt':'🚶 도보 25분, 난징동루 보행가를 쭉 걸으면 그 자체가 구경 · 🚇 2호선 1정거장+도보 10분',
+'wt>hdy':'🚶 도보 15분 (와이바이두교 건너 북와이탄) · 🚕 택시 5분','hdy>hpc':'🚕 택시 10~15분 (와이탄 선착장, 공연 끝나면 바로)',
+'hpc>nbp':'🚕 택시 10분','nbp>egg':'🚶 도보 5분','egg>cdb':'🚶 도보 10분','cdb>_':'🚕 숙소까지 택시 10분',
+'_>zjj':'🚇 2호선 → 훙차오 환승 17호선 주가각역 약 1시간 20분 · 🚕 택시 약 1시간','zjj>wkm':'🚕 택시 약 50분 (추천) · 🚇 17호선 → 10호선 자오퉁대학역 약 1시간 10분',
+'wkm>wkl':'🚶 도보 5분','wkl>m13':'🚶 도보 15분','m13>hjy':'🚶 도보 20분 · 🚕 택시 5분','hjy>yy':'🚕 택시 약 20분 · 🚇 10호선 자오퉁대학→예원 약 25분',
+'yy>dyx':'🚕 가까운 지점으로 택시 10분 안팎','dyx>_':'🚕 숙소까지 택시 10~15분',
+'_>dis':'🚕 택시 약 45분 (아침 일찍이면 추천) · 🚇 환승 1~2번, 11호선 디즈니역까지 약 1시간 10분','dis>dtw':'🚶 도보 10분','dtw>_':'🚕 숙소까지 택시 약 45분 · 🚇 11호선 막차 시간 확인',
+'_>klg':'🚇 10호선 난징동루→신천지 3정거장, 문 앞까지 약 20분 · 🚕 택시 10분','klg>xtd':'🚶 도보 3분','xtd>njd':'🚇 10호선 신천지→난징동루 약 15분',
+'njd>msl':'🚶 도보 2분','msl>qz':'🚶 난징동루 보행가 안, 도보 5분 안팎','qz>hkj':'🚶 도보 15분 (인민광장 쪽) · 🚇 2호선 1정거장','hkj>drf':'🚕 가까운 지점으로 택시 10분 안팎',
+'drf>_':'13:30 숙소에서 짐 찾기 → 14:00 출발 → ✈️ 푸동공항: 🚕 택시 약 50분~1시간 · 🚇 2호선+자기부상열차 약 1시간. 17:45 출발이라 15:15 전 도착 목표'};
+const lg=k=>LEG[k]?`<div class="leg">${esc(LEG[k])}</div>`:'';
 const ORD1={};Object.entries(PLAN).forEach(([d,a])=>a.forEach((k,i)=>ORD1[k]=i));
 const ORD2={};Object.entries(PLAN2).forEach(([d,a])=>a.forEach((k,i)=>ORD2[k]=i));
 const AP={1:{P:PLAN,T:DAYT,N:DAYN,O:ORD1},2:{P:PLAN2,T:DAYT2,N:DAYN2,O:ORD2}};
@@ -450,7 +465,7 @@ function boot(d){
   try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S.fav=o.fav||{};S.dA={1:o.day||{},2:o.d2||{}}}catch(e){}
   for(const a of[1,2])for(const k in S.dA[a])if(S.dA[a][k]>4)delete S.dA[a][k];
   if(d&&d.fav){S.fav=d.fav;S.dA=d.dA||{1:d.day||{},2:{}};S.f=d.f||'all';S.ty=d.ty||'all';S.tab=d.tab||'places';S.z=d.z||'city'}
-  try{if(window.claude&&!localStorage.getItem('plan-v1')){S.dA[1]={...S.dA[1]};Object.entries(PLAN).forEach(([d,a])=>a.forEach(k=>{if(!S.dA[1][k])S.dA[1][k]=+d}));localStorage.setItem('plan-v1','1');save()}}catch(e){}
+  try{if(window.claude&&!localStorage.getItem('plan-v3')){S.dA[1]={};Object.entries(PLAN).forEach(([d,a])=>a.forEach(k=>{S.dA[1][k]=+d}));localStorage.setItem('plan-v3','1');save()}}catch(e){}
   try{if(window.claude&&!localStorage.getItem('wish-merged-v1')){S.fav={...S.fav};Object.keys(WISH).forEach(k=>S.fav[k]=1);localStorage.setItem('wish-merged-v1','1');save()}}catch(e){}
   render();
 }
@@ -545,7 +560,7 @@ function plan(){
     ${gs.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;font-size:13px">${gs.map(g=>`<span class="tg"><span class="dot" style="background:${G[g].c};width:8px;height:8px"></span> ${esc(G[g].n)}</span>`).join('')}</div>`:''}
     <p class="ds" style="margin:4px 0 6px">${AP[S.alt].N[d]}</p>
     ${gs.length>3||far?`<div class="warn">동네가 많이 떨어져 있어요. 이동 시간을 넉넉히 잡거나 나눠보세요.</div>`:''}
-    ${it.length?`<ol>${it.map(p=>`<li><b>${esc(p.n)}</b> <span class="tg">${T[p.t]}</span>${p.tr?`<div class="tr">🚇 ${esc(p.tr)}</div>`:''}</li>`).join('')}</ol>`:'<p class="empty">아직 비어 있어요.</p>'}</div>`;
+    ${it.length?lg('_>'+it[0].id)+`<ol>${it.map((p,i)=>`<li><b>${esc(p.n)}</b> <span class="tg">${T[p.t]}</span>${p.tr?`<div class="tr">🚇 ${esc(p.tr)}</div>`:''}${it[i+1]?lg(p.id+'>'+it[i+1].id):''}</li>`).join('')}</ol>`+lg(it[it.length-1].id+'>_'):'<p class="empty">아직 비어 있어요.</p>'}</div>`;
   });
   const fav=P.filter(p=>S.fav[p.id]&&!S.day[p.id]);
   h+=`<h2>찜했지만 일차 미정</h2>${fav.length?fav.map(itemHTML).join(''):'<p class="empty">없어요.</p>'}`;
