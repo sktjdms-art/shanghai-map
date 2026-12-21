@@ -462,7 +462,7 @@ const FB='https://shanghai-fcc12-default-rtdb.asia-southeast1.firebasedatabase.a
 const SHARE_URL='https://sktjdms-art.github.io/shanghai-map/';
 function moveUI(){const m=document.getElementById('move');if(!m)return;const ids=[...new Set([...Object.keys(S.fav),...Object.keys(S.dA[1])])].filter(k=>byId[k]);
   if(!window.claude){m.innerHTML='';return}
-  if(!ids.length){m.innerHTML=`<a class="movebtn" href="${SHARE_URL}" target="_blank" rel="noopener">👉 일행과 같이 보는 공유 지도 열기</a>`;return}
+  if(!ids.length){m.innerHTML=`<a class="movebtn" href="${SHARE_URL}#plan" target="_blank" rel="noopener">👉 일행과 같이 보는 공유 지도 열기</a>`;return}
   const code=ids.map(k=>k+'.'+(S.fav[k]?1:0)+'.'+(+S.dA[1][k]||0)).join('_');
   m.innerHTML=`<a class="movebtn" href="${SHARE_URL}#imp=${code}" target="_blank" rel="noopener">➡️ 여기 찜·일정 ${ids.length}곳을 공유 지도에 합치기</a><div class="note" style="padding:0 16px 6px">이 Claude 지도의 찜은 이 기기에만 있어요. 일행과 같이 보는 건 공유 지도예요.</div>`}
 function syncUI(){moveUI();const e=document.getElementById('sync');if(!e)return;e.textContent=SYNC==='live'&&FBON?'🟢 실시간 공유 중 · 링크 가진 사람 모두 같이 편집':SYNC==='live'?(RO?'🟢 실시간 공유 보는 중 (보기 전용)':'🟢 실시간 공유 중 · 찜·일정이 모두에게 바로 보여요'):SYNC==='wait'?'⏳ 공유 목록 불러오는 중':'💾 이 기기에만 저장돼요';e.className='sync '+SYNC}
@@ -473,7 +473,7 @@ function share(ids){if(!(DB||FBON)||RO)return;
 function fbStart(){if(!FB||window.claude||typeof EventSource==='undefined')return;FBON=true;SYNC='wait';syncUI();let data=null;
   let imp=null;try{const h=decodeURIComponent(location.hash);if(h.startsWith('#imp=')){imp=h.slice(5).split('_').map(x=>x.split('.')).filter(a=>byId[a[0]]);history.replaceState(null,'',location.pathname)}}catch(e){}
   const doImp=()=>{if(!imp)return;const ids=[];imp.forEach(([k,f,d])=>{if(f==='1')S.fav[k]=1;if(+d>=1&&+d<=4)S.dA[1][k]=+d;ids.push(k)});imp=null;EMPTY=false;save();share(ids);render();toast(ids.length+'곳을 가져왔어요')};
-  const apply=()=>{const fv={},dy={},d2={};const before=JSON.stringify([S.fav,S.dA]);for(const[k,v]of Object.entries(data||{})){if(!byId[k]||!v||typeof v!=='object')continue;if(v.fav)fv[k]=1;if(+v.day>=1&&+v.day<=4)dy[k]=+v.day;if(+v.d2>=1&&+v.d2<=4)d2[k]=+v.d2}const same=JSON.stringify([fv,{1:dy,2:d2}])===before;S.fav=fv;S.dA={1:dy,2:d2};save();if(same&&SYNC==='live')return;SYNC='live';syncUI();render()};
+  const apply=()=>{const fv={},dy={},d2={};const before=JSON.stringify([S.fav,S.dA]);for(const[k,v]of Object.entries(data||{})){if(!byId[k]||!v||typeof v!=='object')continue;if(v.fav)fv[k]=1;if(+v.day>=1&&+v.day<=4)dy[k]=+v.day;if(+v.d2>=1&&+v.d2<=4)d2[k]=+v.d2}const hv=data&&data._ht&&data._ht.v;const htc=HOT[hv]&&hv!==S.ht;if(htc){S.ht=hv;try{localStorage.setItem('shanghai-ht',hv)}catch(e){}}const same=!htc&&JSON.stringify([fv,{1:dy,2:d2}])===before;S.fav=fv;S.dA={1:dy,2:d2};save();if(same&&SYNC==='live')return;SYNC='live';syncUI();render()};
   const es=new EventSource(FB+'/plan.json');
   es.addEventListener('put',e=>{const m=JSON.parse(e.data),p=m.path.split('/').filter(Boolean);
     if(!p.length){if(!m.data){data={};EMPTY=true;SYNC='live';syncUI();setTimeout(doImp,0);return}data=m.data;EMPTY=false}
@@ -496,6 +496,7 @@ function boot(d){
   if(d&&d.fav){S.fav=d.fav;S.dA=d.dA||{1:d.day||{},2:{}};S.f=d.f||'all';S.ty=d.ty||'all';S.tab=d.tab||'places';S.z=d.z||'city'}
   try{if(window.claude&&!localStorage.getItem('plan-v4')){S.dA[1]={};Object.entries(PLAN).forEach(([d,a])=>a.forEach(k=>{S.dA[1][k]=+d}));localStorage.setItem('plan-v4','1');save()}}catch(e){}
   try{if(window.claude&&!localStorage.getItem('wish-merged-v1')){S.fav={...S.fav};Object.keys(WISH).forEach(k=>S.fav[k]=1);localStorage.setItem('wish-merged-v1','1');save()}}catch(e){}
+  try{if(/^#(plan|일정)/.test(decodeURIComponent(location.hash)))S.tab='plan'}catch(e){}
   render();
 }
 window.claude?.hot?.snapshot?.(()=>({fav:S.fav,dA:S.dA,f:S.f,ty:S.ty,tab:S.tab,z:S.z}));
@@ -705,7 +706,7 @@ document.addEventListener('click',e=>{
   if(t.id==='zIn'||t.id==='zOut'){zoomAt(t.id==='zIn'?1.6:1/1.6);return}
   if(t.id==='zRe'){vr();draw();return}
   if(t.id==='zCity'||t.id==='zAll'){vr();S.z=t.id==='zAll'?'all':'city';S.f='all';S.ty='all';S.must=false;S.night=false;S.q='';render();return}
-  if(t.dataset&&t.dataset.ht){S.ht=t.dataset.ht;try{localStorage.setItem('shanghai-ht',S.ht)}catch(e){}render();toast(HOT[S.ht].n+' 기준 일정이에요');return}
+  if(t.dataset&&t.dataset.ht){S.ht=t.dataset.ht;try{localStorage.setItem('shanghai-ht',S.ht)}catch(e){}if(FBON&&!RO)fetch(FB+'/plan/_ht.json',{method:'PUT',body:JSON.stringify({v:S.ht})}).catch(()=>{});render();toast(HOT[S.ht].n+' 기준 일정이에요');return}
   if(t.id==='copy'){
     const txt=`🏠 ${HOT[S.ht].n} 기준\n\n`+DAYS.map(d=>{const od=ordOf(d);const it=P.filter(p=>String(S.day[p.id])===String(d)).sort((a,b)=>(od[a.id]??99)-(od[b.id]??99));return it.length?`${d}일차\n`+it.map(p=>`- ${p.n} (${G[p.g].n})`).join('\n'):''}).filter(Boolean).join('\n\n')||'아직 배정된 일정이 없어요.';
     navigator.clipboard?.writeText(txt).then(()=>toast('복사했어요'),()=>toast('복사가 막혀 있어요'));return}
