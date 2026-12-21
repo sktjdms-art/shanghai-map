@@ -44,7 +44,8 @@ header p{margin:6px 0 0;font-size:14px;opacity:.92}
 #map circle{cursor:pointer}
 .zb{position:absolute;right:10px;top:60px;display:flex;flex-direction:column;gap:6px}
 .zb button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 1px 4px #0002}
-#map{cursor:grab;touch-action:none}
+#map{cursor:grab;touch-action:pan-x pan-y}
+.gh{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#000b;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .2s}.gh.on{opacity:1}
 .zoom{position:absolute;top:10px;right:10px;display:flex;gap:6px}
 .zoom button{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 12px;font-size:13px;min-height:36px;cursor:pointer}
 .zoom button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -64,8 +65,8 @@ header p{margin:6px 0 0;font-size:14px;opacity:.92}
 <section class="mapbox">
   <svg id="map" role="img" aria-label="상하이 장소 지도"></svg>
   <div class="zoom"><button id="zCity" aria-pressed="true">시내</button><button id="zAll" aria-pressed="false">전체</button></div>
-  <div class="zb"><button id="zIn" aria-label="확대">+</button><button id="zOut" aria-label="축소">−</button><button id="zRe" aria-label="원래대로">⟲</button></div>
-  <p class="note">점을 누르면 정보·사진·교통편이 떠요. 두 손가락으로 확대, 드래그로 이동. 위치는 대략이라 정확한 위치는 지도 버튼으로 확인하세요.</p>
+  <div class="gh" id="gh">두 손가락으로 지도를 움직이고 확대해요</div><div class="zb"><button id="zIn" aria-label="확대">+</button><button id="zOut" aria-label="축소">−</button><button id="zRe" aria-label="원래대로">⟲</button></div>
+  <p class="note">점을 누르면 정보·사진·교통편이 떠요. 폰·탭에서는 두 손가락으로 이동·확대, PC는 드래그와 휠. 위치는 대략이라 정확한 위치는 지도 버튼으로 확인하세요.</p>
   <details class="hw"><summary>🏠 숙소 비교 · 인민광장까지 JI 1.2km(20분) · SK 1.1km(15분)</summary><div id="hotels"></div></details>
   <div id="pick"></div>
 </section>
@@ -655,7 +656,7 @@ function zoomAt(f,px,py){const svg=$('map'),W=svg.clientWidth,H=svg.clientHeight
 const drag={pts:new Map(),moved:false,d0:0};
 {const m=$('map');
  const pos=e=>{const r=m.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
- m.addEventListener('pointerdown',e=>{drag.pts.set(e.pointerId,pos(e));drag.moved=false;drag.d0=0;if(drag.pts.size===1)drag.start=pos(e)});
+ m.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;drag.pts.set(e.pointerId,pos(e));drag.moved=false;drag.d0=0;if(drag.pts.size===1)drag.start=pos(e)});
  m.addEventListener('pointermove',e=>{if(!drag.pts.has(e.pointerId))return;const prev=drag.pts.get(e.pointerId),cur=pos(e);
    if(drag.pts.size===1){const dx=cur[0]-prev[0],dy=cur[1]-prev[1];if(Math.hypot(cur[0]-drag.start[0],cur[1]-drag.start[1])>6){if(!drag.moved){drag.moved=true;try{m.setPointerCapture(e.pointerId)}catch(_){}}V.x+=dx;V.y+=dy;drag.pts.set(e.pointerId,cur);sd()}}
    else{drag.pts.set(e.pointerId,cur);const [a,b]=[...drag.pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);drag.moved=true;if(drag.d0)zoomAt(d/drag.d0,(a[0]+b[0])/2,(a[1]+b[1])/2);drag.d0=d}});
@@ -663,6 +664,14 @@ const drag={pts:new Map(),moved:false,d0:0};
  m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);
  m.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=pos(e);zoomAt(e.deltaY<0?1.25:.8,x,y)},{passive:false});
  m.addEventListener('dblclick',e=>{const [x,y]=pos(e);zoomAt(1.8,x,y)});
+ // 터치: 한 손가락은 화면 스크롤, 두 손가락으로 지도 이동·확대
+ const tp=t=>{const r=m.getBoundingClientRect();return[t.clientX-r.left,t.clientY-r.top]};let T2=null,ghT=0;
+ const t2=e=>{const a=tp(e.touches[0]),b=tp(e.touches[1]);return{c:[(a[0]+b[0])/2,(a[1]+b[1])/2],d:Math.hypot(a[0]-b[0],a[1]-b[1])}};
+ m.addEventListener('touchstart',e=>{if(e.touches.length===2){e.preventDefault();T2=t2(e);drag.moved=true}},{passive:false});
+ m.addEventListener('touchmove',e=>{if(e.touches.length===2&&T2){e.preventDefault();const n=t2(e);V.x+=n.c[0]-T2.c[0];V.y+=n.c[1]-T2.c[1];if(T2.d>0)zoomAt(n.d/T2.d,n.c[0],n.c[1]);else sd();T2=n}
+   else if(e.touches.length===1&&!T2){const g=$('gh');g.className='gh on';clearTimeout(ghT);ghT=setTimeout(()=>g.className='gh',1200)}},{passive:false});
+ m.addEventListener('touchend',e=>{if(e.touches.length<2){T2=null;setTimeout(()=>drag.moved=false,50)}});
+ m.addEventListener('touchcancel',()=>{T2=null;drag.moved=false});
 }
 addEventListener('claude:export',e=>e.detail?.setRows?.('#main',P.map(p=>({'동네':G[p.g].n,'장소':p.n,'한자':p.q,'종류':T[p.t],'메모':p.m,'찜':S.fav[p.id]?'★':'','일차':S.day[p.id]?S.day[p.id]+'일차':''}))));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
