@@ -397,9 +397,10 @@ let DB=null,SYNC='local',RO=false,EMPTY=false,FBON=false;
 const FB='https://shanghai-fcc12-default-rtdb.asia-southeast1.firebasedatabase.app';// HTML 파일용 Firebase Realtime Database 주소
 const SHARE_URL='https://sktjdms-art.github.io/shanghai-map/';
 function moveUI(){const m=document.getElementById('move');if(!m)return;const ids=[...new Set([...Object.keys(S.fav),...Object.keys(S.day)])].filter(k=>byId[k]);
-  if(!window.claude||!ids.length){m.innerHTML='';return}
+  if(!window.claude){m.innerHTML='';return}
+  if(!ids.length){m.innerHTML=`<a class="movebtn" href="${SHARE_URL}" target="_blank" rel="noopener">👉 일행과 같이 보는 공유 지도 열기</a>`;return}
   const code=ids.map(k=>k+'.'+(S.fav[k]?1:0)+'.'+(+S.day[k]||0)).join('_');
-  m.innerHTML=`<a class="movebtn" href="${SHARE_URL}#imp=${code}" target="_blank" rel="noopener">➡️ 내 찜·일정 ${ids.length}곳을 공유 링크로 옮기기</a>`}
+  m.innerHTML=`<a class="movebtn" href="${SHARE_URL}#imp=${code}" target="_blank" rel="noopener">➡️ 여기 찜·일정 ${ids.length}곳을 공유 지도에 합치기</a><div class="note" style="padding:0 16px 6px">이 Claude 지도의 찜은 이 기기에만 있어요. 일행과 같이 보는 건 공유 지도예요.</div>`}
 function syncUI(){moveUI();const e=document.getElementById('sync');if(!e)return;e.textContent=SYNC==='live'&&FBON?'🟢 실시간 공유 중 · 링크 가진 사람 모두 같이 편집':SYNC==='live'?(RO?'🟢 실시간 공유 보는 중 (보기 전용)':'🟢 실시간 공유 중 · 찜·일정이 모두에게 바로 보여요'):SYNC==='wait'?'⏳ 공유 목록 불러오는 중':'💾 이 기기에만 저장돼요';e.className='sync '+SYNC}
 const qw={};
 function share(ids){if(!(DB||FBON)||RO)return;
@@ -429,6 +430,7 @@ function boot(d){
   try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');S.fav=o.fav||{};S.day=o.day||{}}catch(e){}
   for(const k in S.day)if(S.day[k]>4)delete S.day[k];
   if(d&&d.fav){S.fav=d.fav;S.day=d.day||{};S.f=d.f||'all';S.ty=d.ty||'all';S.tab=d.tab||'places';S.z=d.z||'city'}
+  try{if(window.claude&&!localStorage.getItem('wish-merged-v1')){S.fav={...S.fav};Object.keys(WISH).forEach(k=>S.fav[k]=1);localStorage.setItem('wish-merged-v1','1');save()}}catch(e){}
   render();
 }
 window.claude?.hot?.snapshot?.(()=>({fav:S.fav,day:S.day,f:S.f,ty:S.ty,tab:S.tab,z:S.z}));
