@@ -332,7 +332,9 @@ ji:{n:'JI 와이탄',O:{1:['lll','rmg','yy','wt','hdy','hpc','cdb'],4:['klg','xt
  'dyx>_':'🚕 숙소까지 택시 10~15분','dtw>_':'🚕 숙소까지 택시 약 45분 · 🚇 11호선 막차 시간 확인'},
  N:{1:'숙소가 와이탄·예원 쪽이라 점심 먹고 서쪽 끝(인민광장)을 찍고 돌아오는 동선. 10시 도착 → 11시 30분~12시 숙소 도착, 프런트에 짐만 맡기기(체크인은 오후) → 점심 라이라이샤오롱(꼭!) → 인민광장 → 예원(숙소 옆) → 와이탄 따라 북쪽으로 걸으며 해 질 녘(17시쯤) 야경 → 외백도교 건너 18:30 홍딩옌 디너쇼(약 20:10 종료) → 택시로 와이탄 선착장, 21시쯤 크루즈(마지막 배 시간 확인하고 미리 예약) → 와이탄 따라 걸어 콘데 펍.',
   4:'신천지 → 인민광장 → 난징동루를 서→동으로 걸어 숙소 쪽으로 돌아오는 동선. 10시 임시정부(월요일 휴관이라 화요일에) → 바로 옆 신천지 → 택시 10분 인민광장 홍쿠이지아 점심(마늘 룽샤) → 보행가 따라 동쪽으로 쇼핑(미니소랜드, 칭즈 핸드크림, 난징동루) → 따룬파에서 과자·술 기념품 → 13시 30분 짐 찾기 → 14시 공항 출발(푸동이면 택시 약 50분~1시간).'}}};
-const HL=k=>HOT[S.ht].L[k]??LEG[k];
+const HL0=k=>HOT[S.ht].L[k]??LEG[k];
+const HL=k=>HL0(k)??HL0(k.replace(/^HOTEL>/,'_>').replace(/>HOTEL$/,'>_'));
+const WHEN={lll:'점심 · 꼭!',hdy:'18:30 디너쇼 (~20:10)',hpc:'21시쯤 · 미리 예약',wt:'해 질 녘 야경',hjy:'점심 · 웨이팅 필수',zjj:'15시 출발 · 운하 야경',dyx:'시간 되면',klg:'10시 · 월요일 휴관',hkj:'점심 · 마늘 룽샤',drf:'과자·술 기념품',dis:'하루 종일',cdb:'마무리 한잔'};
 const lgn=id=>id==='_'||id==='HOTEL'?'숙소':id==='AIR'?'공항':(byId[id]?byId[id].n.replace(/\s*\(.*\)/,''):id);
 const lg=k=>{const t=HL(k);if(!t)return'';const[a,b]=k.split('>');return`<div class="leg"><b>${esc(lgn(a))} → ${esc(lgn(b))}</b> · ${esc(t)}</div>`};
 const ordOf=d=>{const a=HOT[S.ht].O[d]||PLAN[d]||[];const o={};a.forEach((k,i)=>o[k]=i);return o};
@@ -585,13 +587,12 @@ function plan(){
     const gs=[...new Set(it.map(p=>p.g).filter(g=>g!=='chain'&&g!=='chk'))];
     const far=gs.filter(g=>['west','se','lego'].includes(g)).length&&gs.filter(g=>!['west','se','lego'].includes(g)).length;
     h+=`<div class="day"><h3><span><span class="dot" style="background:${DAYC[d]};width:14px;height:14px"></span> ${d}일차 <small style="font-weight:500;color:var(--mute)">${AP[S.alt].T[d]}</small></span>${it.length?`<button class="btn" data-show="d${d}">지도에서 보기</button>`:''}</h3>
-    ${gs.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;font-size:13px">${gs.map(g=>`<span class="tg"><span class="dot" style="background:${G[g].c};width:8px;height:8px"></span> ${esc(G[g].n)}</span>`).join('')}</div>`:''}
-    <p class="ds" style="margin:4px 0 6px">${HOT[S.ht].N[d]??DAYN[d]}</p>
     ${gs.length>3||far?`<div class="warn">동네가 많이 떨어져 있어요. 이동 시간을 넉넉히 잡거나 나눠보세요.</div>`:''}`;
     const hn=HT.find(x=>x.id===S.ht)||HT[0];
-    const rows=it.map(p=>({id:p.id,n:esc(p.n),tg:T[p.t],tr:p.tr}));
-    if(+d===1&&rows.length)rows.unshift({id:'AIR',n:'✈️ 푸동공항 도착',tg:'10:00'},{id:'HOTEL',n:'🏠 '+esc(hn.n),tg:'짐 맡기기',tr:hn.bd});
-    if(+d===4&&rows.length)rows.push({id:'HOTEL',n:'🏠 '+esc(hn.n),tg:'13:30 짐 찾기'},{id:'AIR',n:'✈️ 푸동공항',tg:'17:45 출발 · 15:15 전 도착'});
+    const rows=it.map(p=>({id:p.id,n:esc(p.n),tg:WHEN[p.id]||T[p.t],tr:p.tr}));
+    if(rows.length){const H=tg=>({id:'HOTEL',n:'🏠 숙소 · '+esc(hn.n),tg});
+      rows.unshift(H(+d===1?'짐 맡기기':'출발'));if(+d===1)rows.unshift({id:'AIR',n:'✈️ 푸동공항 도착',tg:'10:00'});
+      rows.push(H(+d===4?'13:30 짐 찾기':'돌아오기'));if(+d===4)rows.push({id:'AIR',n:'✈️ 푸동공항',tg:'17:45 출발 · 15:15 전 도착'})}
     h+=`${rows.length?lg('_>'+rows[0].id)+`<ol>${rows.map((p,i)=>`<li${p.id==='AIR'||p.id==='HOTEL'?' class="vx"':''}><b>${p.n}</b> <span class="tg">${p.tg}</span>${p.tr?`<div class="tr">${p.id==='HOTEL'?'📍 ':'가까운 역: '}${esc(p.tr)}</div>`:''}${rows[i+1]?lg(p.id+'>'+rows[i+1].id):''}</li>`).join('')}</ol>`+lg(rows[rows.length-1].id+'>_'):'<p class="empty">아직 비어 있어요.</p>'}</div>`;
   });
   const fav=P.filter(p=>S.fav[p.id]&&!S.day[p.id]);
