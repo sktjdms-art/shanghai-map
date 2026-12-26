@@ -15,6 +15,7 @@ h1{margin:0;font-size:clamp(28px,7vw,44px);line-height:1.05;font-weight:900}head
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px}
 .chips button{border:1.5px solid var(--line);background:var(--bg);border-radius:22px;padding:6px 14px;min-height:44px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px}.lg span{display:flex;align-items:center;gap:5px}.lg .fs{font-style:normal;color:#ff4f93;font-size:16px;line-height:1}.dot{border:1px solid light-dark(transparent,#ffffff8c)}.bd .dot{width:9px;height:9px;margin-right:4px}
 .chips.ty{padding-top:0}.chips.ty button{min-height:40px;padding:4px 12px}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
 .mapbox{position:relative}
@@ -56,7 +57,7 @@ select{border:1px solid var(--line);background:var(--bg);border-radius:8px;paddi
 <header><div class="wrap"><h1>제주도 여행 지도</h1><p>12/29(화) 10:10 도착, 12/31(목) 20:55 출발</p></div></header>
 <div class="chips" id="chips"></div><div class="chips ty" id="types" aria-label="종류"></div>
 <div class="mapbox"><svg id="map" role="img" aria-label="제주도 장소 지도"></svg><div id="kmap" hidden></div><div class="zb"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button><button id="zr" aria-label="원래대로">⟲</button></div></div>
-<p class="note">지도는 한 손가락으로 움직이고 두 손가락으로 확대해요. 일차를 고르면 번호와 점선 동선이 보여요. 분홍 테두리는 지인 추천이에요. 핀은 대략 위치라 길 찾기는 네이버 지도 버튼으로 하세요.</p>
+<p class="note lg" id="lg"></p><p class="note">지도는 한 손가락으로 움직이고 두 손가락으로 확대해요. 일차를 고르면 번호와 점선 동선이 보여요. 핀은 대략 위치라 길 찾기는 네이버 지도 버튼으로 하세요.</p>
 <div id="pick"></div>
 <p class="note" id="sync" role="status"></p><div class="tabs" role="tablist"><button role="tab" id="tPlan">내 일정</button><button role="tab" id="tList">장소 리스트</button></div>
 <main class="wrap" id="main" style="padding-bottom:50px"></main><div id="toast" role="status"></div>
@@ -131,6 +132,9 @@ const P=[
 // 종류: 여러 종류에 걸치면 함께 적음
 const TY={food:'식당',cafe:'카페, 빵집',shop:'편집샵, 시장',play:'놀거리',see:'볼거리'};
 const T={food:'won dodu ojik ujin eun lee pork galchi lunch myeon suk mal onp jocheon olle',cafe:'gel dang bat dol yuji yd pickb picka toto bon osul azu karma milk',shop:'doko tang ol mart olle dong sum',play:'soe rail dol bat beer milk arte heul',see:'hpark san soe abu handam gwak saeb dbk vol forest cam yong osul geum hyeop ham'};
+// 종류별 핀 색. 여러 종류면 MAIN을 대표로 쓰고, 종류 필터를 켜면 그 종류 색
+const TC={food:'#c62f1d',cafe:'#8a6100',shop:'#7a35c9',play:'#0a66d0',see:'#1a7f3c',fix:'#3b434d'},MAIN={olle:'shop',milk:'play',dol:'play',soe:'see'};
+const main=p=>S.ty&&p.t.includes(S.ty)?S.ty:MAIN[p.id]||p.t[0]||'fix',pc=p=>TC[main(p)],tag=k=>`<span class="bd"><i class="dot" style="background:${TC[k]}"></i>${TY[k]}</span>`;
 P.forEach(p=>p.t=Object.keys(T).filter(k=>T[k].split(' ').includes(p.id)));
 const by=Object.fromEntries(P.map(p=>[p.id,p]));
 // [장소, 시간, 할 일]
@@ -176,9 +180,9 @@ const nmap=p=>NL[p.id]?'https://naver.me/'+NL[p.id]:'https://map.naver.com/p/sea
 const FR={won:'',ujin:'',eun:'',beer:'',dodu:'',milk:''};
 const bd=p=>(p.id in FR&&p.id!=='won'?'':`<span class="bd ${B[p.k][1]}">${p.id==='won'?'꼭 가기':p.id==='dbk'?'1순위':B[p.k][0]}</span>`)+(p.id in FR?`<span class="bd fr">★ 지인 추천${FR[p.id]?': '+FR[p.id]:''}</span>`:'');
 const lk=p=>`<div class="lk"><a href="${nmap(p)}" target="_blank" rel="noopener">네이버 지도</a><a href="${img(p)}" target="_blank" rel="noopener">사진</a></div>`;
-const item=p=>`<div class="it"><div>${pic(p,'')}<b>${esc(p.n)}</b>${bd(p)}${p.t.map(k=>`<span class="bd">${TY[k]}</span>`).join('')}<div class="ds">${esc(p.m)}</div>${p.h?`<div class="ds">${esc(p.h)}</div>`:''}${lk(p)}</div>${FIX.has(p.id)||p.k===5?'':`<div class="side"><button class="star" data-star="${p.id}" aria-pressed="${!!S.fav[p.id]}" aria-label="${esc(p.n)} 찜하기">${S.fav[p.id]?'♥':'♡'}</button><select data-day="${p.id}" aria-label="${esc(p.n)} 일차"><option value="">미정</option>${[1,2,3].map(d=>`<option value="${d}"${S.day[p.id]===d?' selected':''}>${d}일차</option>`).join('')}</select></div>`}</div>`;
+const item=p=>`<div class="it"><div>${pic(p,'')}<b>${esc(p.n)}</b>${bd(p)}${p.t.map(tag).join('')}<div class="ds">${esc(p.m)}</div>${p.h?`<div class="ds">${esc(p.h)}</div>`:''}${lk(p)}</div>${FIX.has(p.id)||p.k===5?'':`<div class="side"><button class="star" data-star="${p.id}" aria-pressed="${!!S.fav[p.id]}" aria-label="${esc(p.n)} 찜하기">${S.fav[p.id]?'♥':'♡'}</button><select data-day="${p.id}" aria-label="${esc(p.n)} 일차"><option value="">미정</option>${[1,2,3].map(d=>`<option value="${d}"${S.day[p.id]===d?' selected':''}>${d}일차</option>`).join('')}</select></div>`}</div>`;
 const days=()=>S.f[0]==='d'?[+S.f[1]]:[1,2,3];
-function plan(){return days().map(d=>{const r=route(d);return `<section class="day"><h2><span class="dot" style="background:${DC[d]}"></span>${d}일차 ${DT[d]}</h2><ol>${r.map((x,i)=>`<li><span class="num" style="background:${DC[d]}">${i+1}</span><div><span class="t">${x.t}</span><b>${esc(x.p.n)}</b>${bd(x.p)}<div class="ds">${esc(x.w||x.p.m)}</div>${pic(x.p,'')}${FIX.has(x.p.id)&&x.p.id!=='car'?'':`<div class="ds">${esc(x.p.h)}</div>`}<div class="lk"><a href="${nmap(x.p)}" target="_blank" rel="noopener">네이버 지도</a></div></div></li>${r[i+1]?`<div class="leg">${esc(x.p.n)} → ${esc(r[i+1].p.n)}: ${L[x.p.id+'>'+r[i+1].p.id]||'네이버 지도에서 확인'}</div>`:''}`).join('')}</ol><p class="warn">${TIP[d]}</p></section>`}).join('')+`<p class="sub">이동 시간은 길찾기 거리에 겨울 여행철 여유를 더한 값이에요. 실시간 교통은 네이버 지도로 확인하세요. 위치 자료 일부 © OpenStreetMap contributors. 영업시간은 12월 26일에 조사한 내용이에요. 관광지 사진은 Wikimedia Commons에서 가져왔고, 누르면 촬영자와 라이선스를 볼 수 있어요. 조천수산과 흘아카이브 사진은 직접 받은 사진이에요.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copy">일정 복사</button><button class="btn" id="reset">처음 일정으로</button></div>`}
+function plan(){return days().map(d=>{const r=route(d);return `<section class="day"><h2><span class="dot" style="background:${DC[d]}"></span>${d}일차 ${DT[d]}</h2><ol>${r.map((x,i)=>`<li><span class="num" style="background:${pc(x.p)}">${i+1}</span><div><span class="t">${x.t}</span><b>${esc(x.p.n)}</b>${bd(x.p)}${x.p.t.length?tag(main(x.p)):''}<div class="ds">${esc(x.w||x.p.m)}</div>${pic(x.p,'')}${FIX.has(x.p.id)&&x.p.id!=='car'?'':`<div class="ds">${esc(x.p.h)}</div>`}<div class="lk"><a href="${nmap(x.p)}" target="_blank" rel="noopener">네이버 지도</a></div></div></li>${r[i+1]?`<div class="leg">${esc(x.p.n)} → ${esc(r[i+1].p.n)}: ${L[x.p.id+'>'+r[i+1].p.id]||'네이버 지도에서 확인'}</div>`:''}`).join('')}</ol><p class="warn">${TIP[d]}</p></section>`}).join('')+`<p class="sub">이동 시간은 길찾기 거리에 겨울 여행철 여유를 더한 값이에요. 실시간 교통은 네이버 지도로 확인하세요. 위치 자료 일부 © OpenStreetMap contributors. 영업시간은 12월 26일에 조사한 내용이에요. 관광지 사진은 Wikimedia Commons에서 가져왔고, 누르면 촬영자와 라이선스를 볼 수 있어요. 조천수산과 흘아카이브 사진은 직접 받은 사진이에요.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copy">일정 복사</button><button class="btn" id="reset">처음 일정으로</button></div>`}
 function list(){const v=S.f[0]==='d'?[...new Set(route(+S.f[1]).map(x=>x.p))].filter(okT):shown();
   return Object.entries(G).filter(([g])=>v.some(p=>p.g===g)).map(([g,n])=>`<h2>${n}</h2>`+v.filter(p=>p.g===g).sort((a,b)=>a.k-b.k).map(item).join('')).join('')||`<p class="sub" style="margin-top:20px">${S.f==='fav'&&!S.ty?'아직 찜한 곳이 없어요. 장소 옆 ♡를 눌러보세요.':'이 조건에 맞는 곳이 없어요. 필터를 하나 꺼 보세요.'}</p>`}
 const V={s:0,x:0,y:0,w:0,h:0,min:0},MK=Math.cos(33.38*Math.PI/180);// s 배율(0이면 다시 맞춤), x,y 화면 중심의 경도와 위도
@@ -187,7 +191,7 @@ function kakao_draw(){const M=kakao.maps,dv=S.f[0]==='d'?+S.f[1]:0,rt=dv?route(d
   KO.forEach(o=>o.setMap(null));KO=[];
   if(dv&&!S.ty){const l=new M.Polyline({path:rt.map(x=>ll(x.p)),strokeWeight:4,strokeColor:DC[dv],strokeOpacity:.9,strokeStyle:'shortdash'});l.setMap(KM);KO.push(l)}
   pts.forEach(p=>{const e=document.createElement('div');e.className='pin';e.dataset.p=p.id;const n=rt.map((x,i)=>x.p===p?i+1:0).filter(Boolean).join('·');
-    e.innerHTML=`<i style="background:${dv?DC[dv]:FIX.has(p.id)?'#4b5563':DC[S.day[p.id]]||'#7b8490'}">${n}</i>${esc(p.n.replace(/ \(.+\)/,''))}`;
+    e.innerHTML=`<i style="background:${pc(p)}">${n}</i>${p.id in FR?'<b style="color:#d81b60">★</b>':''}${esc(p.n.replace(/ \(.+\)/,''))}`;
     const o=new M.CustomOverlay({position:ll(p),content:e,xAnchor:0,yAnchor:0,clickable:true});o.setMap(KM);KO.push(o)});
   const k=S.f+S.ty;if(k!==kfit&&pts.length){kfit=k;const b=new M.LatLngBounds();pts.forEach(p=>b.extend(ll(p)));KM.setBounds(b,50,90,40,40)}}
 function kakao_start(){if(!KAKAO_KEY||window.claude)return;const s=document.createElement('script');s.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey='+KAKAO_KEY;
@@ -214,8 +218,8 @@ function draw(){
   if(dv&&!S.ty)o+=`<path d="M${rt.map(x=>X(x.p.lo).toFixed(1)+' '+Y(x.p.la).toFixed(1)).join('L')}" fill="none" stroke="${DC[dv]}" stroke-width="3.5" stroke-dasharray="2 7" stroke-linecap="round" stroke-linejoin="round"/>`;
   const U=[...new Set(pts)],box=U.map(p=>[X(p.lo)-11,Y(p.la)-11,22,22]);let lab='';
   [...U].sort((p,q)=>p.k-q.k).forEach(p=>{const x=X(p.lo),y=Y(p.la);if(x<-20||x>W+20||y<-20||y>H+20)return;
-    const n=[];rt.forEach((r,i)=>{if(r.p===p)n.push(i+1)});const col=dv?DC[dv]:FIX.has(p.id)?'#4b5563':DC[S.day[p.id]]||'#7b8490',t=n.join('·'),w=n.length>1?14+n.length*9:22;
-    o+=`<g data-p="${p.id}"><title>${esc(p.n)}</title><circle cx="${x}" cy="${y}" r="20" fill="transparent"/>${n.length?`<rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="11" fill="${col}" stroke="${p.id in FR?'#ff4f93':'var(--bg)'}" stroke-width="${p.id in FR?3:2}"/><text class="n" x="${x}" y="${y+4.5}" text-anchor="middle">${t}</text>`:`<circle cx="${x}" cy="${y}" r="${p.k===1?9:7}" fill="${col}" stroke="${p.id in FR?'#ff4f93':'var(--bg)'}" stroke-width="${p.id in FR?3:2}"/>`}</g>`;
+    const n=[];rt.forEach((r,i)=>{if(r.p===p)n.push(i+1)});const col=pc(p),t=n.join('·'),w=n.length>1?14+n.length*9:22;
+    o+=`<g data-p="${p.id}"><title>${esc(p.n)}</title><circle cx="${x}" cy="${y}" r="20" fill="transparent"/>${n.length?`<rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="11" fill="${col}" stroke="var(--bg)" stroke-width="2"/><text class="n" x="${x}" y="${y+4.5}" text-anchor="middle">${t}</text>`:`<circle cx="${x}" cy="${y}" r="${p.k===1||S.day[p.id]?9:7}" fill="${col}" stroke="var(--bg)" stroke-width="2"/>`}${p.id in FR?`<circle cx="${x+w/2-1}" cy="${y-10}" r="7" fill="#ff4f93" stroke="var(--bg)" stroke-width="1.5"/><text class="n" style="font-size:9px" x="${x+w/2-1}" y="${y-6.8}" text-anchor="middle">★</text>`:''}</g>`;
     const nm=p.n.replace(/ \(.+\)| 제주공항본점| 제주본점| 성산2호점| 본점|와 카페거리/g,''),tw=nm.length*11.5,q=w/2+4;
     const spot=[[x+q,y+4],[x-q-tw,y+4],[x-tw/2,y-16],[x-tw/2,y+25],[x+8,y-14],[x+8,y+24],[x-tw-6,y-14],[x-tw-6,y+24]].find(([u,v])=>u>3&&u+tw<W-3&&!(u+tw>W-58&&v<165)&&v>14&&v<H-4&&!box.some(z=>u<z[0]+z[2]&&u+tw>z[0]&&v-11<z[1]+z[3]&&v+3>z[1]));
     if(spot){box.push([spot[0],spot[1]-11,tw,14]);lab+=`<text x="${spot[0].toFixed(1)}" y="${spot[1].toFixed(1)}">${esc(nm)}</text>`}});
@@ -223,7 +227,8 @@ function draw(){
 }
 function render(){
   $('chips').innerHTML=[['all','전체'],['d1','1일차',DC[1]],['d2','2일차',DC[2]],['d3','3일차',DC[3]],['fav','♥ 찜한 곳'],['fr','★ 지인 추천'],['rec','내 후보']].map(([k,n,c])=>`<button data-f="${k}" aria-pressed="${S.f===k}">${c?`<span class="dot" style="background:${c}"></span>`:''}${n}</button>`).join('');
-  $('types').innerHTML=[['','모든 종류'],...Object.entries(TY)].map(([k,n])=>`<button data-ty="${k}" aria-pressed="${S.ty===k}">${n}</button>`).join('');
+  $('lg').innerHTML=[...Object.entries(TY),['fix','숙소, 공항, 렌터카']].map(([k,n])=>`<span><i class="dot" style="background:${TC[k]}"></i>${n}</span>`).join('')+'<span><i class="fs">★</i>지인 추천</span>';
+  $('types').innerHTML=[['','모든 종류'],...Object.entries(TY)].map(([k,n])=>`<button data-ty="${k}" aria-pressed="${S.ty===k}">${k?`<span class="dot" style="background:${TC[k]}"></span>`:''}${n}</button>`).join('');
   $('tPlan').setAttribute('aria-selected',S.tab==='plan');$('tList').setAttribute('aria-selected',S.tab==='list');
   $('main').innerHTML=S.tab==='plan'?plan():list();$('pick').innerHTML=S.pick?item(by[S.pick]).replace('class="it"','class="it" style="border:0"'):'';draw();
 }
