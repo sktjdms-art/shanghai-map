@@ -15,7 +15,7 @@ h1{margin:0;font-size:clamp(28px,7vw,44px);line-height:1.05;font-weight:900}head
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px}
 .chips button{border:1.5px solid var(--line);background:var(--bg);border-radius:22px;padding:6px 14px;min-height:44px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.lg{display:flex;flex-wrap:wrap;gap:4px 12px}.lg span{display:flex;align-items:center;gap:5px}.lg .fs{font-style:normal;color:#ff4f93;font-size:16px;line-height:1}.dot{border:1px solid light-dark(transparent,#ffffff8c)}.bd.ty{color:#fff;border-color:light-dark(transparent,#ffffff59)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px}.lg span{display:flex;align-items:center;gap:5px}.lg .fs{font-style:normal;color:#ff4f93;font-size:16px;line-height:1}.dot{border:1px solid light-dark(transparent,#ffffff8c)}.bd.ty{color:#fff;font-size:13px;padding:2px 10px;border-color:light-dark(transparent,#ffffff59)}
 .chips.ty{padding-top:0}.chips.ty button{min-height:40px;padding:4px 12px}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
 .mapbox{position:relative}
@@ -41,8 +41,8 @@ li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:6px 0}
 .t{font-weight:700;font-variant-numeric:tabular-nums;color:var(--hot);margin-right:6px}
 .leg{margin-left:38px;font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:3px 10px}
 .bd{font-size:12px;font-weight:700;border-radius:10px;padding:1px 8px;margin-left:6px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
-.b1{border-color:var(--hot);color:var(--hot)}.b2{background:light-dark(#ffe9c7,#4a3612);border-color:transparent;color:light-dark(#7a4700,#ffc66b)}
-.fr{border-color:light-dark(#d81b60,#ff7fae);color:light-dark(#c2185b,#ff9cc0)}
+.b1{border-color:var(--mute);color:var(--ink)}
+.fr i{font-style:normal;color:light-dark(#d81b60,#ff7fae)}
 .gb{display:flex;gap:6px;margin:14px 0 0}.gb button{flex:1;border:1.5px solid var(--line);background:var(--bg);border-radius:22px;min-height:44px;font-size:14px;font-weight:700;cursor:pointer}.gb button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .gh{display:flex;align-items:center;gap:8px}.gh small{font-size:14px;font-weight:500;color:var(--mute)}.src{font-size:12px;color:var(--mute);margin:-2px 0 4px}
 .ds{font-size:14px;color:var(--mute)}.warn{font-size:14px;color:var(--hot);font-weight:500}
@@ -68,10 +68,10 @@ select{border:1px solid var(--line);background:var(--bg);border-radius:8px;paddi
 const FB='https://shanghai-fcc12-default-rtdb.asia-southeast1.firebasedatabase.app/jeju/plan';// 실시간 공유 주소. 외부 페이지에서만 채움
 const KAKAO_KEY='';// 카카오 JavaScript 키. 등록한 웹 주소에서만 동작
 const COAST=[[[126.1702,33.2783],[126.178,33.289],[126.2037,33.2926],[126.2323,33.2805],[126.2708,33.2931],[126.2869,33.3095],[126.3258,33.3231],[126.3386,33.337],[126.3769,33.3435],[126.4201,33.3345],[126.4397,33.3404],[126.4474,33.3553],[126.4919,33.3513],[126.54,33.3595],[126.5531,33.3688],[126.5831,33.368],[126.6566,33.3966],[126.6891,33.3969],[126.7078,33.4182],[126.7347,33.4221],[126.7595,33.415],[126.7907,33.4383],[126.8239,33.4434],[126.8898,33.4782],[126.9053,33.4801],[126.9145,33.47],[126.9383,33.4706],[126.9102,33.4026],[126.9092,33.3879],[126.8754,33.3682],[126.8706,33.3498],[126.8467,33.3301],[126.8381,33.3054],[126.8106,33.2981],[126.7806,33.3035],[126.7474,33.2748],[126.694,33.2659],[126.6614,33.2676],[126.6437,33.2618],[126.6212,33.238],[126.6002,33.2325],[126.5879,33.2408],[126.55,33.234],[126.5229,33.2374],[126.5112,33.2267],[126.4723,33.2192],[126.4525,33.2368],[126.4333,33.2286],[126.4146,33.2408],[126.3866,33.2282],[126.3219,33.2348],[126.2996,33.2195],[126.2946,33.2033],[126.2736,33.1907],[126.2345,33.2312],[126.2018,33.2426],[126.1842,33.2556],[126.1702,33.2783]],[[126.9575,33.5225],[126.9732,33.4988],[126.9495,33.4895],[126.9428,33.501],[126.9575,33.5225]],[[126.9053,33.4801],[126.8898,33.4782],[126.8239,33.4434],[126.7907,33.4383],[126.7595,33.415],[126.7347,33.4221],[126.7078,33.4182],[126.6891,33.3969],[126.6566,33.3966],[126.5831,33.368],[126.5531,33.3688],[126.54,33.3595],[126.4919,33.3513],[126.4474,33.3553],[126.4397,33.3404],[126.4201,33.3345],[126.3769,33.3435],[126.3386,33.337],[126.3258,33.3231],[126.2869,33.3095],[126.2708,33.2931],[126.2323,33.2805],[126.2037,33.2926],[126.178,33.289],[126.1702,33.2783],[126.1632,33.3206],[126.1693,33.3431],[126.2146,33.3731],[126.2619,33.4137],[126.262,33.4314],[126.307,33.4482],[126.3101,33.4631],[126.3375,33.4637],[126.3876,33.4865],[126.3967,33.4811],[126.4821,33.5068],[126.4953,33.5184],[126.5167,33.5133],[126.5418,33.5276],[126.5509,33.5176],[126.5836,33.5239],[126.5994,33.5345],[126.6348,33.5353],[126.6457,33.5534],[126.6601,33.5489],[126.758,33.5556],[126.7866,33.5629],[126.8019,33.5537],[126.83,33.5569],[126.8331,33.543],[126.8596,33.5237],[126.8739,33.5284],[126.9045,33.5231],[126.918,33.4983],[126.9053,33.4801]]];
-const DC={1:'#d95500',2:'#0a5cff',3:'#8b3fd9'},DT={1:'12/29 (화) 도착, 애월',2:'12/30 (수) 동백, 서쪽 노을',3:'12/31 (목) 제주시, 원담, 귀가'};
+const DT={1:'12/29 (화) 도착, 애월',2:'12/30 (수) 동백, 서쪽 노을',3:'12/31 (목) 제주시, 원담, 귀가'};
 const AR={jeju:'제주시내',aewol:'애월',hallim:'한림, 협재',andeok:'안덕',seo:'서귀포, 남원',pyo:'표선, 성산',gujwa:'구좌',jo:'조천'},RG={};
 Object.entries({jeju:'won dodu ojik yuji gel mart yd pickb ujin eun dong milk',aewol:'lee toto doko tang ol dang picka handam gwak pork galchi arte saeb',hallim:'beer myeon hpark geum hyeop',andeok:'cam lunch yong dol osul',seo:'dbk vol forest soe bon olle',pyo:'azu suk onp bat',gujwa:'mal karma abu rail',jo:'jocheon heul sum ham san'}).forEach(([g,v])=>v.split(' ').forEach(i=>RG[i]=g));
-const B={1:['확정','b1'],2:['추천받은 곳','b2'],3:['제안',''],4:['직접 보낸 곳','b2'],5:['휴무 중','']};
+const B={1:['확정','b1'],2:['추천받은 곳','b2'],3:['제안',''],4:['',''],5:['휴무 중','']};
 // id,이름,네이버 검색어,지역,구분(1 확정 2 추천받은 곳 3 제안),메모,영업 정보,위도,경도
 const P=[
 ['air','제주공항','제주국제공항','fix',1,'','',33.5061,126.4927],
@@ -183,11 +183,11 @@ const NL={hpark:'5xgW4fpi',san:'xwop2My3',soe:'FG3UQMzA',geum:'FwGtRDOu',gel:'Gp
 const nmap=p=>NL[p.id]?'https://naver.me/'+NL[p.id]:'https://map.naver.com/p/search/'+encodeURIComponent(p.q),img=p=>'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent('제주 '+p.q);
 // 첫 캡처(Must Go)의 지인 추천과 추천인
 const FR={won:'',ujin:'',eun:'',beer:'',dodu:'',milk:''};
-const bd=p=>(p.id in FR&&p.id!=='won'?'':`<span class="bd ${B[p.k][1]}">${p.id==='won'?'꼭 가기':p.id==='dbk'?'1순위':B[p.k][0]}</span>`)+(p.id in FR?`<span class="bd fr">★ 지인 추천${FR[p.id]?': '+FR[p.id]:''}</span>`:'');
+const bd=p=>(p.id in FR&&p.id!=='won'||p.k===4?'':`<span class="bd ${B[p.k][1]}">${p.id==='won'?'꼭 가기':p.id==='dbk'?'1순위':B[p.k][0]}</span>`)+(p.id in FR?`<span class="bd fr"><i>★</i> 지인 추천${FR[p.id]?': '+FR[p.id]:''}</span>`:'');
 const lk=p=>`<div class="lk"><a href="${nmap(p)}" target="_blank" rel="noopener">네이버 지도</a><a href="${img(p)}" target="_blank" rel="noopener">사진</a></div>`;
 const item=p=>`<div class="it"><div>${pic(p,'')}<b>${esc(p.n)}</b>${p.t.map(tag).join('')}${bd(p)}<div class="ds">${esc(p.m)}</div>${p.h?`<div class="ds">${esc(p.h)}</div>`:''}${lk(p)}</div>${FIX.has(p.id)||p.k===5?'':`<div class="side"><button class="star" data-star="${p.id}" aria-pressed="${!!S.fav[p.id]}" aria-label="${esc(p.n)} 찜하기">${S.fav[p.id]?'♥':'♡'}</button><select data-day="${p.id}" aria-label="${esc(p.n)} 일차"><option value="">미정</option>${[1,2,3].map(d=>`<option value="${d}"${S.day[p.id]===d?' selected':''}>${d}일차</option>`).join('')}</select></div>`}</div>`;
 const days=()=>S.f[0]==='d'?[+S.f[1]]:[1,2,3];
-function plan(){return days().map(d=>{const r=route(d);return `<section class="day"><h2><span class="dot" style="background:${DC[d]}"></span>${d}일차 ${DT[d]}</h2><ol>${r.map((x,i)=>`<li><span class="num" style="background:${pc(x.p)}">${i+1}</span><div><span class="t">${x.t}</span><b>${esc(x.p.n)}</b>${x.p.t.length?tag(main(x.p)):''}${bd(x.p)}<div class="ds">${esc(x.w||x.p.m)}</div>${pic(x.p,'')}${FIX.has(x.p.id)&&x.p.id!=='car'?'':`<div class="ds">${esc(x.p.h)}</div>`}<div class="lk"><a href="${nmap(x.p)}" target="_blank" rel="noopener">네이버 지도</a></div></div></li>${r[i+1]?`<div class="leg">${esc(x.p.n)} → ${esc(r[i+1].p.n)}: ${L[x.p.id+'>'+r[i+1].p.id]||'네이버 지도에서 확인'}</div>`:''}`).join('')}</ol><p class="warn">${TIP[d]}</p></section>`}).join('')+`<p class="sub">이동 시간은 길찾기 거리에 겨울 여행철 여유를 더한 값이에요. 실시간 교통은 네이버 지도로 확인하세요. 위치 자료 일부 © OpenStreetMap contributors. 영업시간은 12월 26일에 조사한 내용이에요. 관광지 사진은 Wikimedia Commons에서 가져왔고, 누르면 촬영자와 라이선스를 볼 수 있어요. 조천수산과 흘아카이브 사진은 직접 받은 사진이에요.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copy">일정 복사</button><button class="btn" id="reset">처음 일정으로</button></div>`}
+function plan(){return days().map(d=>{const r=route(d);return `<section class="day"><h2>${d}일차 ${DT[d]}</h2><ol>${r.map((x,i)=>`<li><span class="num" style="background:${pc(x.p)}">${i+1}</span><div><span class="t">${x.t}</span><b>${esc(x.p.n)}</b>${x.p.t.length?tag(main(x.p)):''}${bd(x.p)}<div class="ds">${esc(x.w||x.p.m)}</div>${pic(x.p,'')}${FIX.has(x.p.id)&&x.p.id!=='car'?'':`<div class="ds">${esc(x.p.h)}</div>`}<div class="lk"><a href="${nmap(x.p)}" target="_blank" rel="noopener">네이버 지도</a></div></div></li>${r[i+1]?`<div class="leg">${esc(x.p.n)} → ${esc(r[i+1].p.n)}: ${L[x.p.id+'>'+r[i+1].p.id]||'네이버 지도에서 확인'}</div>`:''}`).join('')}</ol><p class="warn">${TIP[d]}</p></section>`}).join('')+`<p class="sub">이동 시간은 길찾기 거리에 겨울 여행철 여유를 더한 값이에요. 실시간 교통은 네이버 지도로 확인하세요. 위치 자료 일부 © OpenStreetMap contributors. 영업시간은 12월 26일에 조사한 내용이에요. 관광지 사진은 Wikimedia Commons에서 가져왔고, 누르면 촬영자와 라이선스를 볼 수 있어요. 조천수산과 흘아카이브 사진은 직접 받은 사진이에요.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copy">일정 복사</button><button class="btn" id="reset">처음 일정으로</button></div>`}
 try{S.gr=localStorage.getItem('jeju-gr')}catch{}if(S.gr!=='ty')S.gr='ar';
 function list(){const v=S.f[0]==='d'?[...new Set(route(+S.f[1]).map(x=>x.p))].filter(okT):shown();
   const ty=S.gr==='ty',key=p=>FIX.has(p.id)?'fix':ty?main(p):RG[p.id],hd=Object.entries({fix:'예약과 이동',...(ty?TY:AR)});
@@ -196,7 +196,7 @@ const V={s:0,x:0,y:0,w:0,h:0,min:0},MK=Math.cos(33.38*Math.PI/180);// s 배율(0
 let KM=null,KO=[],kfit='';
 function kakao_draw(){const M=kakao.maps,dv=S.f[0]==='d'?+S.f[1]:0,rt=dv?route(dv):[],pts=dv?[...new Set(rt.map(x=>x.p))].filter(okT):shown(),ll=p=>new M.LatLng(p.la,p.lo);
   KO.forEach(o=>o.setMap(null));KO=[];
-  if(dv&&!S.ty){const l=new M.Polyline({path:rt.map(x=>ll(x.p)),strokeWeight:4,strokeColor:DC[dv],strokeOpacity:.9,strokeStyle:'shortdash'});l.setMap(KM);KO.push(l)}
+  if(dv&&!S.ty){const l=new M.Polyline({path:rt.map(x=>ll(x.p)),strokeWeight:4,strokeColor:'#5b6470',strokeOpacity:.9,strokeStyle:'shortdash'});l.setMap(KM);KO.push(l)}
   pts.forEach(p=>{const e=document.createElement('div');e.className='pin';e.dataset.p=p.id;const n=rt.map((x,i)=>x.p===p?i+1:0).filter(Boolean).join('·');
     e.innerHTML=`<i style="background:${pc(p)}">${n}</i>${p.id in FR?'<b style="color:#d81b60">★</b>':''}${esc(p.n.replace(/ \(.+\)/,''))}`;
     const o=new M.CustomOverlay({position:ll(p),content:e,xAnchor:0,yAnchor:0,clickable:true});o.setMap(KM);KO.push(o)});
@@ -222,7 +222,7 @@ function draw(){
   let o=COAST.map(r=>`<path d="M${r.map(([l,t])=>X(l).toFixed(1)+' '+Y(t).toFixed(1)).join('L')}Z" fill="var(--land)" stroke="var(--land)" stroke-width="1.5"/>`).join('');
   const hx=X(126.5292),hy=Y(33.3617);o+=`<path d="M${hx-13} ${hy+8}L${hx} ${hy-10}L${hx+13} ${hy+8}Z" fill="var(--line)"/><text class="hd" x="${hx}" y="${hy+24}" text-anchor="middle">한라산</text>`;
   const rt=dv?route(dv):[];
-  if(dv&&!S.ty)o+=`<path d="M${rt.map(x=>X(x.p.lo).toFixed(1)+' '+Y(x.p.la).toFixed(1)).join('L')}" fill="none" stroke="${DC[dv]}" stroke-width="3.5" stroke-dasharray="2 7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(dv&&!S.ty)o+=`<path d="M${rt.map(x=>X(x.p.lo).toFixed(1)+' '+Y(x.p.la).toFixed(1)).join('L')}" fill="none" stroke="var(--mute)" stroke-width="3.5" stroke-dasharray="2 7" stroke-linecap="round" stroke-linejoin="round"/>`;
   const U=[...new Set(pts)],box=U.map(p=>[X(p.lo)-11,Y(p.la)-11,22,22]);let lab='';
   [...U].sort((p,q)=>p.k-q.k).forEach(p=>{const x=X(p.lo),y=Y(p.la);if(x<-20||x>W+20||y<-20||y>H+20)return;
     const n=[];rt.forEach((r,i)=>{if(r.p===p)n.push(i+1)});const col=pc(p),t=n.join('·'),w=n.length>1?14+n.length*9:22;
@@ -233,7 +233,7 @@ function draw(){
   m.setAttribute('viewBox',`0 0 ${W} ${H}`);m.innerHTML=o+lab;
 }
 function render(){
-  $('chips').innerHTML=[['all','전체'],['d1','1일차',DC[1]],['d2','2일차',DC[2]],['d3','3일차',DC[3]],['fav','♥ 찜한 곳'],['fr','★ 지인 추천'],['rec','내 후보']].map(([k,n,c])=>`<button data-f="${k}" aria-pressed="${S.f===k}">${c?`<span class="dot" style="background:${c}"></span>`:''}${n}</button>`).join('');
+  $('chips').innerHTML=[['all','전체'],['d1','1일차'],['d2','2일차'],['d3','3일차'],['fav','♥ 찜한 곳'],['fr','★ 지인 추천'],['rec','내 후보']].map(([k,n,c])=>`<button data-f="${k}" aria-pressed="${S.f===k}">${c?`<span class="dot" style="background:${c}"></span>`:''}${n}</button>`).join('');
   $('lg').innerHTML=[...Object.entries(TY),['fix','숙소, 공항, 렌터카']].map(([k,n])=>`<span><i class="dot" style="background:${TC[k]}"></i>${n}</span>`).join('')+'<span><i class="fs">★</i>지인 추천</span>';
   $('types').innerHTML=[['','모든 종류'],...Object.entries(TY)].map(([k,n])=>`<button data-ty="${k}" aria-pressed="${S.ty===k}">${k?`<span class="dot" style="background:${TC[k]}"></span>`:''}${n}</button>`).join('');
   $('tPlan').setAttribute('aria-selected',S.tab==='plan');$('tList').setAttribute('aria-selected',S.tab==='list');
