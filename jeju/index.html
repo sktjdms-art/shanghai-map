@@ -41,7 +41,6 @@ li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:6px 0}
 .t{font-weight:700;font-variant-numeric:tabular-nums;color:var(--hot);margin-right:6px}
 .leg{margin-left:38px;font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:3px 10px}
 .bd{font-size:12px;font-weight:700;border-radius:10px;padding:1px 8px;margin-left:6px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
-.b1{border-color:var(--mute);color:var(--ink)}
 .fr i{font-style:normal;color:light-dark(#d81b60,#ff7fae)}
 .gb{display:flex;gap:6px;margin:14px 0 0}.gb button{flex:1;border:1.5px solid var(--line);background:var(--bg);border-radius:22px;min-height:44px;font-size:14px;font-weight:700;cursor:pointer}.gb button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .gh{display:flex;align-items:center;gap:8px}.gh small{font-size:14px;font-weight:500;color:var(--mute)}.src{font-size:12px;color:var(--mute);margin:-2px 0 4px}
@@ -71,7 +70,7 @@ const COAST=[[[126.1702,33.2783],[126.178,33.289],[126.2037,33.2926],[126.2323,3
 const DT={1:'12/29 (화) 도착, 애월',2:'12/30 (수) 동백, 서쪽 노을',3:'12/31 (목) 제주시, 원담, 귀가'};
 const AR={jeju:'제주시내',aewol:'애월',hallim:'한림, 협재',andeok:'안덕',seo:'서귀포, 남원',pyo:'표선, 성산',gujwa:'구좌',jo:'조천'},RG={};
 Object.entries({jeju:'won dodu ojik yuji gel mart yd pickb ujin eun dong milk',aewol:'lee toto doko tang ol dang picka handam gwak pork galchi arte saeb',hallim:'beer myeon hpark geum hyeop',andeok:'cam lunch yong dol osul',seo:'dbk vol forest soe bon olle',pyo:'azu suk onp bat',gujwa:'mal karma abu rail',jo:'jocheon heul sum ham san'}).forEach(([g,v])=>v.split(' ').forEach(i=>RG[i]=g));
-const B={1:['확정','b1'],2:['추천받은 곳','b2'],3:['제안',''],4:['',''],5:['휴무 중','']};
+const B={1:['',''],2:['추천받은 곳','b2'],3:['제안',''],4:['',''],5:['휴무 중','']};
 // id,이름,네이버 검색어,지역,구분(1 확정 2 추천받은 곳 3 제안),메모,영업 정보,위도,경도
 const P=[
 ['air','제주공항','제주국제공항','fix',1,'','',33.5061,126.4927],
@@ -183,7 +182,7 @@ const NL={hpark:'5xgW4fpi',san:'xwop2My3',soe:'FG3UQMzA',geum:'FwGtRDOu',gel:'Gp
 const nmap=p=>NL[p.id]?'https://naver.me/'+NL[p.id]:'https://map.naver.com/p/search/'+encodeURIComponent(p.q),img=p=>'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent('제주 '+p.q);
 // 첫 캡처(Must Go)의 지인 추천과 추천인
 const FR={won:'',ujin:'',eun:'',beer:'',dodu:'',milk:''};
-const bd=p=>(p.id in FR||p.id==='dbk'||p.k===4?'':`<span class="bd ${B[p.k][1]}">${B[p.k][0]}</span>`)+(p.id in FR?`<span class="bd fr"><i>★</i> 지인 추천${FR[p.id]?': '+FR[p.id]:''}</span>`:'');
+const bd=p=>(p.id in FR||p.k===1||p.k===4?'':`<span class="bd ${B[p.k][1]}">${B[p.k][0]}</span>`)+(p.id in FR?`<span class="bd fr"><i>★</i> 지인 추천${FR[p.id]?': '+FR[p.id]:''}</span>`:'');
 const lk=p=>`<div class="lk"><a href="${nmap(p)}" target="_blank" rel="noopener">네이버 지도</a><a href="${img(p)}" target="_blank" rel="noopener">사진</a></div>`;
 const item=p=>`<div class="it"><div>${pic(p,'')}<b>${esc(p.n)}</b>${p.t.map(tag).join('')}${bd(p)}<div class="ds">${esc(p.m)}</div>${p.h?`<div class="ds">${esc(p.h)}</div>`:''}${lk(p)}</div>${FIX.has(p.id)||p.k===5?'':`<div class="side"><button class="star" data-star="${p.id}" aria-pressed="${!!S.fav[p.id]}" aria-label="${esc(p.n)} 찜하기">${S.fav[p.id]?'♥':'♡'}</button><select data-day="${p.id}" aria-label="${esc(p.n)} 일차"><option value="">미정</option>${[1,2,3].map(d=>`<option value="${d}"${S.day[p.id]===d?' selected':''}>${d}일차</option>`).join('')}</select></div>`}</div>`;
 const days=()=>S.f[0]==='d'?[+S.f[1]]:[1,2,3];
