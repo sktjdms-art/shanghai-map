@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제주도 여행 지도</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef1f4);--mute:light-dark(#5b636c,#9aa3ad);--line:light-dark(#e3e6ea,#262b33);--card:light-dark(#f5f6f8,#161a21);--hot:light-dark(#c64a00,#ff9a52);--sea:light-dark(#d3e6fa,#13253a);--land:light-dark(#fbfaf4,#232a2b);--link:light-dark(#0a5cff,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header{background:#c64a00;color:#fff;padding:18px 0 14px}
+h1{margin:0;font-size:clamp(28px,7vw,44px);line-height:1.05;font-weight:900}header p{margin:6px 0 0;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px}
+.chips button{border:1.5px solid var(--line);background:var(--bg);border-radius:22px;padding:6px 14px;min-height:44px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips.ty{padding-top:0}.chips.ty button{min-height:40px;padding:4px 12px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.mapbox{position:relative}
+#map{display:block;width:100%;height:clamp(300px,56vh,500px);background:var(--sea);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#map text{font:600 12px "Noto Sans KR",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+#map .n{fill:#fff;stroke:none;font-weight:900;font-size:12px}#map .hd{fill:var(--mute);font-size:13px}
+#map [data-p]{cursor:pointer}
+.zb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zb button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer}
+.note{font-size:13px;color:var(--mute);padding:6px 16px;margin:0}
+#kmap{width:100%;height:clamp(300px,56vh,500px)}.pin{display:flex;align-items:center;gap:4px;font:700 12px 'Noto Sans KR',sans-serif;color:#111418;cursor:pointer;transform:translate(-11px,-50%);white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}.pin i{font-style:normal;color:#fff;text-shadow:none;min-width:22px;height:22px;padding:0 6px;border-radius:11px;border:2px solid #fff;display:grid;place-items:center}
+#sync:empty{display:none}#pick:not(:empty){margin:4px 16px 12px;padding:4px 14px;border-radius:12px;background:var(--card)}
+.tabs{display:flex;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;border-bottom:3px solid transparent;background:none;min-height:48px;font-weight:700;cursor:pointer}
+.tabs [aria-selected=true]{border-color:var(--hot);color:var(--hot)}
+h2{font-size:20px;margin:24px 0 4px;line-height:1.3}
+.sub{font-size:14px;color:var(--mute);margin:0 0 8px}
+.day{margin:18px 0;padding:14px;border-radius:14px;background:var(--card)}
+.day h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:8px}
+ol{list-style:none;margin:8px 0 0;padding:0}
+li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:6px 0}
+.num{width:26px;height:26px;border-radius:50%;color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center}
+.t{font-weight:700;font-variant-numeric:tabular-nums;color:var(--hot);margin-right:6px}
+.leg{margin-left:38px;font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding:3px 10px}
+.bd{font-size:12px;font-weight:700;border-radius:10px;padding:1px 8px;margin-left:6px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
+.b1{background:#c64a00;border-color:#c64a00;color:#fff}.b2{background:light-dark(#ffe9c7,#4a3612);border-color:transparent;color:light-dark(#7a4700,#ffc66b)}
+.fr{background:light-dark(#d81b60,#ff7fae);border-color:transparent;color:light-dark(#fff,#2a0614)}
+.ds{font-size:14px;color:var(--mute)}.warn{font-size:14px;color:var(--hot);font-weight:500}
+.ph img{display:block;width:100%;max-width:360px;height:150px;object-fit:cover;border-radius:12px;margin:6px 0}.ph{display:block}.ph.own img{width:auto;max-width:100%;height:auto;max-height:320px}
+.lk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.lk a{color:var(--link);text-decoration:none;padding:6px 0}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.star{border:0;background:none;font-size:24px;line-height:1;width:44px;height:44px;cursor:pointer;color:var(--hot)}
+select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px;font-size:16px;min-height:44px}
+.btn{border:1.5px solid var(--ink);background:var(--bg);border-radius:22px;padding:6px 16px;font-size:14px;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none}#toast.on{opacity:1}
+</style></head><body>
+<header><div class="wrap"><h1>제주도 여행 지도</h1><p>12/29(화) 10:10 도착, 12/31(목) 20:55 출발</p></div></header>
+<div class="chips" id="chips"></div><div class="chips ty" id="types" aria-label="종류"></div>
+<div class="mapbox"><svg id="map" role="img" aria-label="제주도 장소 지도"></svg><div id="kmap" hidden></div><div class="zb"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button><button id="zr" aria-label="원래대로">⟲</button></div></div>
+<p class="note">지도는 한 손가락으로 움직이고 두 손가락으로 확대해요. 일차를 고르면 번호와 점선 동선이 보여요. 분홍 테두리는 지인 추천이에요. 핀은 대략 위치라 길 찾기는 네이버 지도 버튼으로 하세요.</p>
+<div id="pick"></div>
+<p class="note" id="sync" role="status"></p><div class="tabs" role="tablist"><button role="tab" id="tPlan">내 일정</button><button role="tab" id="tList">장소 리스트</button></div>
+<main class="wrap" id="main" style="padding-bottom:50px"></main><div id="toast" role="status"></div>
+<script>
+{
+const FB='https://shanghai-fcc12-default-rtdb.asia-southeast1.firebasedatabase.app/jeju/plan';// 실시간 공유 주소. 외부 페이지에서만 채움
+const KAKAO_KEY='';// 카카오 JavaScript 키. 등록한 웹 주소에서만 동작
+const COAST=[[[126.1702,33.2783],[126.178,33.289],[126.2037,33.2926],[126.2323,33.2805],[126.2708,33.2931],[126.2869,33.3095],[126.3258,33.3231],[126.3386,33.337],[126.3769,33.3435],[126.4201,33.3345],[126.4397,33.3404],[126.4474,33.3553],[126.4919,33.3513],[126.54,33.3595],[126.5531,33.3688],[126.5831,33.368],[126.6566,33.3966],[126.6891,33.3969],[126.7078,33.4182],[126.7347,33.4221],[126.7595,33.415],[126.7907,33.4383],[126.8239,33.4434],[126.8898,33.4782],[126.9053,33.4801],[126.9145,33.47],[126.9383,33.4706],[126.9102,33.4026],[126.9092,33.3879],[126.8754,33.3682],[126.8706,33.3498],[126.8467,33.3301],[126.8381,33.3054],[126.8106,33.2981],[126.7806,33.3035],[126.7474,33.2748],[126.694,33.2659],[126.6614,33.2676],[126.6437,33.2618],[126.6212,33.238],[126.6002,33.2325],[126.5879,33.2408],[126.55,33.234],[126.5229,33.2374],[126.5112,33.2267],[126.4723,33.2192],[126.4525,33.2368],[126.4333,33.2286],[126.4146,33.2408],[126.3866,33.2282],[126.3219,33.2348],[126.2996,33.2195],[126.2946,33.2033],[126.2736,33.1907],[126.2345,33.2312],[126.2018,33.2426],[126.1842,33.2556],[126.1702,33.2783]],[[126.9575,33.5225],[126.9732,33.4988],[126.9495,33.4895],[126.9428,33.501],[126.9575,33.5225]],[[126.9053,33.4801],[126.8898,33.4782],[126.8239,33.4434],[126.7907,33.4383],[126.7595,33.415],[126.7347,33.4221],[126.7078,33.4182],[126.6891,33.3969],[126.6566,33.3966],[126.5831,33.368],[126.5531,33.3688],[126.54,33.3595],[126.4919,33.3513],[126.4474,33.3553],[126.4397,33.3404],[126.4201,33.3345],[126.3769,33.3435],[126.3386,33.337],[126.3258,33.3231],[126.2869,33.3095],[126.2708,33.2931],[126.2323,33.2805],[126.2037,33.2926],[126.178,33.289],[126.1702,33.2783],[126.1632,33.3206],[126.1693,33.3431],[126.2146,33.3731],[126.2619,33.4137],[126.262,33.4314],[126.307,33.4482],[126.3101,33.4631],[126.3375,33.4637],[126.3876,33.4865],[126.3967,33.4811],[126.4821,33.5068],[126.4953,33.5184],[126.5167,33.5133],[126.5418,33.5276],[126.5509,33.5176],[126.5836,33.5239],[126.5994,33.5345],[126.6348,33.5353],[126.6457,33.5534],[126.6601,33.5489],[126.758,33.5556],[126.7866,33.5629],[126.8019,33.5537],[126.83,33.5569],[126.8331,33.543],[126.8596,33.5237],[126.8739,33.5284],[126.9045,33.5231],[126.918,33.4983],[126.9053,33.4801]]];
+const DC={1:'#d95500',2:'#0a5cff',3:'#8b3fd9'},DT={1:'12/29 (화) 도착, 애월',2:'12/30 (수) 동백, 서쪽 노을',3:'12/31 (목) 제주시, 원담, 귀가'};
+const G={fix:'예약과 이동',city:'제주시',aewol:'애월',west:'한림과 서쪽',south:'안덕과 산방산',east:'제주 동쪽',camel:'남원과 서귀포'};
+const B={1:['확정','b1'],2:['추천받은 곳','b2'],3:['제안',''],4:['직접 보낸 곳','b2'],5:['휴무 중','']};
+// id,이름,네이버 검색어,지역,구분(1 확정 2 추천받은 곳 3 제안),메모,영업 정보,위도,경도
+const P=[
+['air','제주공항','제주국제공항','fix',1,'','',33.5061,126.4927],
+['car','무지개렌트카','무지개렌트카 제주','fix',1,'제성1길 30. 셔틀은 공항 1층 5번 게이트 건너편 렌트카하우스 8구역 1번, 20분 간격으로 약 7분','영업 08:00~21:00. 운전자 명의 신용카드, 면허증, 신분증, 인수 바우처 챙기기',33.4960,126.4815],
+['stay','제주 스테이온','제주 스테이온','fix',1,'애월읍 소길리 1331-3','체크인 16:00, 체크아웃 11:00',33.4309,126.3807],
+['won','원담 제주본점','원담 제주본점','city',1,'고등어회. 동광로1길 13','영업시간과 31일 영업 여부 확인 필요. 네이버 예약 가능',33.5022,126.5289],
+['dodu','도두해녀의집','도두해녀의집','city',2,'성게 미역국, 물회','10:00~20:00, 휴식 15:30~17:00, 휴무 없음',33.5075,126.4655],
+['ojik','오직흑돼지 제주공항본점','오직흑돼지 제주공항본점','city',4,'흑돼지 구이. 공항 근처. 용마로 24 2층','영업시간, 브레이크타임, 29일 영업 여부 확인 필요',33.5155,126.5061],
+['yuji','유지커피웍스','유지커피웍스','city',4,'정원에서 키운 댕유자로 만든 빵과 음료가 있는 카페. 노키즈, 노펫으로 소개됨. 오남로 297','10:00~21:00, 마지막 주문 20:30 (2025년 글 기준). 휴무일은 확인 필요',33.4699,126.5145],
+['mart','하나로마트 오라점','제주시농협 하나로마트 오라점','city',4,'회 포장, 숙소에서 먹기. 연삼로 113 지하 1층','영업시간과 29일 휴무 여부 확인 필요',33.4936,126.5046],
+['yd','용담해안도로 카페','용담해안도로 카페거리','city',3,'바다 보면서 쉬는 카페 시간. 듀포레 카페는 매일 10:00~21:00','상시',33.5180,126.4876],
+['pickb','픽업카페 본점','픽업카페 제주 본점','city',4,'명란 소금빵. 동문시장 근처라 31일에 들르기 좋아요. 오현길 88 1층','20:00까지. 수, 목요일 휴무라는 글이 있어 31일(목) 영업 확인 필요',33.5095,126.5264],
+['ujin','우진해장국','우진해장국','city',2,'고사리 해장국. 식사 시간엔 웨이팅','06:00~22:00, 명절 연휴 휴무',33.5115,126.5200],
+['eun','은희네해장국 본점','은희네해장국 본점 일도이동','city',2,'소고기 해장국','06:00~15:00, 목요일 휴무라 31일은 못 가요',33.5086,126.5407],
+['beer','제주맥주 양조장','제주맥주 양조장','west',2,'투어는 홈페이지 예약 우선. 운전하는 사람은 시음하면 안 돼요','12:30~18:00, 주문 마감 17:30, 매일',33.3815,126.2440],
+['milk','아침미소목장','아침미소목장','east',2,'목장 산책과 유제품 카페. 입장 무료, 체험은 유료. 첨단동길 160-30','10:00~17:00, 화요일 휴무라 29일은 못 가요',33.4548,126.5862],
+['lee','이춘옥원조고등어쌈밥','이춘옥원조고등어쌈밥 제주애월본점','aewol',4,'뷰 보면서 먹기 좋다는 바다 앞 고등어쌈밥집. 통갈치구이도 있음. 일주서로 7213','10:00~20:30, 쉬는 시간 16:00~17:00, 마지막 주문 15:00와 19:30 (후기 기준), 휴무일은 확인 필요',33.4882,126.4180],
+['toto','토토네','토토네 제주 애월','aewol',4,'에그타르트. 소금빵, 스콘도 있는 빵집. 하귀10길 49-2 102호','11:00~18:30, 마지막 주문 18:00. 월요일과 화요일 휴무라 29일은 못 가요',33.4894,126.4107],
+['picka','픽업카페 애월점','픽업카페 애월점','aewol',4,'명란 소금빵(3,800원)이 맛있다는 바닷가 카페. 한담 산책로 옆. 애월로1길 24-15','10:00~18:00 매일',33.4634,126.3098],
+['handam','한담해안산책로와 카페거리','한담해안산책로','aewol',3,'바다 옆 산책로와 오션뷰 카페','산책로 상시',33.4600,126.3085],
+['gwak','곽지해수욕장','곽지해수욕장','aewol',3,'넓은 백사장에서 보는 노을','상시',33.4508,126.3055],
+['pork','노포돼지 애월','노포돼지 애월','aewol',3,'흑돼지 근고기 600g 72,000원. 곽지해수욕장 근처, 전용 주차장, 반려견 가능','11:00~23:00 매일',33.4484,126.3075],
+['galchi','애월 갈치 암행어사','애월 갈치 암행어사','aewol',3,'통갈치구이와 갈치조림. 단품 25,000원, 2인 세트 89,000원. 애월항 앞, 무료 주차','10:00~21:30 매일',33.4660,126.3205],
+['arte','아르떼뮤지엄 제주','아르떼뮤지엄 제주','aewol',3,'비나 강풍일 때 바꿔 넣기 좋은 실내 미디어아트. 18,000원','10:00~20:00, 입장 마감 19:00',33.3966,126.3449],
+['saeb','새별오름','새별오름','aewol',3,'억새 언덕 산책 45분 정도','상시',33.3663,126.3577],
+['dbk','제주동백수목원','제주동백수목원','camel',1,'동글동글한 동백나무 사진 명소. 성인 8,000원. 위미리 929-2','09:00~18:00, 매표 마감 17:00',33.2742,126.6786],
+['vol','볼고롱동백','볼고롱동백','camel',4,'동백수목원 바로 근처. 성인 4,000원, 카페 이용하면 3,000원. 위미리 934-1','08:00~19:00',33.2737,126.6800],
+['forest','동백포레스트','동백포레스트','camel',4,'동백수목원에서 차로 12분. 성인 7,000원, 카페 있음. 반려견 10kg 이하 가능하다고 하니 확인 후 방문. 생기악로 53-38','09:00~18:00, 입장 마감 17:00',33.2972,126.6400],
+['bon','봉주르마담','봉주르마담','camel',4,'천하제빵 TOP 7에 오른 빵집. 밀푀유 앙버터가 제일 유명. 예약은 안 되고 선착순. 대청로 33 오름빌딩1차 103호','10:00~18:00, 화요일과 수요일 휴무라 29일과 30일은 못 가요 (10월 안내 기준). 앙버터는 10시와 14시에 나오고 금방 품절',33.2525,126.5036],
+['olle','서귀포매일올레시장','서귀포매일올레시장','camel',3,'시장 먹거리로 점심. 오메기떡, 감귤모찌, 흑돼지. 야시장은 31일까지 공사로 휴무','07:00~20:00, 연중무휴',33.2502,126.5636],
+['cam','카멜리아힐','카멜리아힐','south',3,'겨울 동백 정원 사진 명소. 12,000원, 1시간 30분','08:30~18:00, 입장 마감 17:00',33.2897,126.3699],
+['lunch','사계리 점심 (식당 미정)','사계리 맛집','south',3,'산방산 아래. 보말칼국수나 갈치집이 많아요','가게별로 확인',33.2300,126.3050],
+['yong','용머리해안','용머리해안','south',3,'파도가 깎은 해안 절벽길. 닫히면 산방산 앞 산책이나 카페로','09:00~17:00, 입장 마감 16:30. 물때와 파도에 따라 통제, 당일 아침 064-794-2940 확인',33.2333,126.3131],
+['osul','오설록 티뮤지엄','오설록 티뮤지엄','south',3,'녹차밭 보며 쉬는 카페 시간. 차와 디저트 선물도','09:00~18:00, 휴무 없음',33.3052,126.2905],
+['myeon','협재 면차롱','면차롱 협재','west',4,'귤 탕수육. 협재해수욕장 근처 중식당. 한림로 380 1층','11:00~21:00, 재료가 떨어지면 일찍 닫음 (안내 글 기준). 화요일에 쉰다는 글이 있고, 쉬는 시간은 확인 필요',33.3965,126.2436],
+['hyeop','협재해수욕장','협재해수욕장','west',3,'비양도 옆으로 지는 노을','상시',33.3951,126.2403],
+['dong','동문재래시장','동문재래시장','city',4,'우선순위 높음. 감귤, 오메기떡 같은 기념품. 야시장은 18시부터라 이 일정에선 낮 시장만','대체로 08:00~21:00, 가게별 휴무',33.5122,126.5276],
+['azu','아줄레주','아줄레주 성산','east',5,'에그타르트. 신풍하동로19번길 59','7월 15일부터 잠정 휴무. 다시 여는지 확인되면 일정에 넣기',33.3600,126.8500],
+['suk','숙자네숟가락젓가락 성산2호점','숙자네숟가락젓가락 성산2호점','east',4,'갈치조림과 옥돔. 섭지코지 근처예요. 30일을 동쪽 코스로 바꾸면 점심이 말젯문과 겹쳐요. 섭지코지로46번길 10','09:00~21:00 (11월 안내 기준). 휴무일은 안내가 없어 확인 필요',33.4355,126.9215],
+['mal','말젯문','말젯문','east',4,'우선순위 높음. 한동리 회색지붕 돌집 식당. 당근크림덮밥, 돌문어장 알밥. 대기가 길 수 있어 문 여는 시간에 맞추기. 계룡길 31','10:40~16:30, 대기 마감 15:30 (후기 기준). 목요일 휴무라 31일은 못 가요. 월, 일요일도 쉰다는 글이 있음',33.5371,126.8290],
+['karma','카르마커피 제주','카르마커피 제주','east',4,'구좌 해안 카페. 해맞이해안로 514 1층','영업시간과 휴무일 확인 필요',33.5565,126.7970],
+['onp','온평바다한그릇 성산본점','온평바다한그릇 성산본점','east',4,'우선순위 높음. 바다 앞 해산물집. 활전복문어해물라면, 해산물모듬. 환해장성로 467','11:00~21:00, 쉬는 시간 15:00~17:00 (안내 글 기준). 비정기 휴무는 인스타그램 공지 확인',33.3987,126.9051],
+['jocheon','조천수산','조천수산','east',4,'바닷가 야장이 유명, 추울 수 있어 날씨 확인. 회는 포장으로만 팔고, 야장 테이블은 옆 18코스편의점에서 빌려요. 조천북1길 35-6','15:00~21:00, 마지막 주문 20:30, 화요일 휴무라 29일은 못 가요 (후기 기준)',33.5385,126.6355],
+['heul','흘아카이브','흘아카이브','east',4,'흙과 이끼를 형상화한 디저트를 직접 조합하는 체험. 테라리움 디저트 1인 32,000원, 전시와 음료 포함 (7월 기준). 선진길 88','10:00~18:00, 월요일 휴무. 체험은 미리 예약하기',33.5117,126.7051],
+['sum','숨비스피커','숨비스피커','east',4,'우선순위 높음. 소품 편집샵, 소라 스피커와 성게 무드등. 함덕8길 35-7 1층','영업시간과 31일 영업 여부 확인 필요',33.5414,126.6628],
+['ham','함덕해수욕장','함덕해수욕장','east',3,'에메랄드빛 바다와 델문도 카페(06:00~24:00). 목장 대신 넣기 좋아요','상시',33.5432,126.6699]
+].map(a=>({id:a[0],n:a[1],q:a[2],g:a[3],k:a[4],m:a[5],h:a[6],la:a[7],lo:a[8]}));
+// 종류: 여러 종류에 걸치면 함께 적음
+const TY={food:'식당',cafe:'카페, 빵집',shop:'편집샵, 시장',play:'놀거리',see:'볼거리'};
+const T={food:'won dodu ojik ujin eun lee pork galchi lunch myeon suk mal onp jocheon olle',cafe:'yuji yd pickb picka toto bon osul azu karma milk',shop:'mart olle dong sum',play:'beer milk arte heul',see:'handam gwak saeb dbk vol forest cam yong osul hyeop ham'};
+P.forEach(p=>p.t=Object.keys(T).filter(k=>T[k].split(' ').includes(p.id)));
+const by=Object.fromEntries(P.map(p=>[p.id,p]));
+// [장소, 시간, 할 일]
+const R={
+1:[['air','10:10','도착, 짐 찾기'],['car','11:00쯤','셔틀 타고 차량 인수 (예약 10:30)'],['ojik','11:30','점심 흑돼지'],['picka','13:20','명란 소금빵 먹으며 쉬기'],['handam','14:00','카페 옆 바다 산책'],['mart','15:20','저녁에 먹을 회 포장, 장보기'],['stay','16:20','체크인하고 회는 바로 냉장고에, 저녁은 숙소에서 회']],
+2:[['stay','09:30','출발'],['dbk','10:50','동백 구경, 여유 있으면 바로 옆 볼고롱동백까지'],['olle','12:30','점심'],['osul','14:30','카페에서 쉬기'],['beer','16:00','양조장 구경'],['hyeop','17:10','노을 (일몰 17:35쯤)'],['stay','18:30','저녁은 숙소 바비큐 (3만원, 이용 당일 오전 중 신청)']],
+3:[['stay','10:40','체크아웃 (11시까지)'],['toto','11:00','문 여는 시간에 에그타르트 포장'],['ujin','11:30','늦은 아침 겸 점심'],['milk','13:15','목장 산책, 카페'],['sum','14:45','소라 스피커, 무드등 구경'],['dong','15:45','기념품 쇼핑, 간식'],['won','17:00','저녁 고등어회'],['car','18:55','차량 반납 (예약 19:30)'],['air','19:25','셔틀로 도착, 20:55 출발']]};
+const L={'ojik>picka':'차로 약 40분','picka>handam':'걸어서 약 5분','handam>mart':'차로 약 35분','dong>pickb':'차로 약 5분','pickb>won':'차로 약 5분','ojik>yd':'차로 약 10분','yd>mart':'차로 약 15분','mart>stay':'차로 약 25~30분','stay>handam':'차로 약 20분','milk>karma':'차로 약 45분','ujin>karma':'차로 약 45분','karma>won':'차로 약 45분','karma>dong':'차로 약 45분','air>car':'셔틀 대기 포함 20~30분','car>ojik':'차로 약 10분','ojik>handam':'차로 약 35분','gwak>galchi':'차로 약 10분','galchi>stay':'차로 약 20분','car>dodu':'차로 약 10분','dodu>handam':'차로 약 30분','handam>stay':'차로 약 20분','stay>gwak':'차로 약 20분','gwak>pork':'차로 약 5분','pork>stay':'차로 약 20분','stay>dbk':'차로 약 1시간 15분','dbk>olle':'차로 약 20분','olle>osul':'차로 약 45분','osul>beer':'차로 약 25분','beer>hyeop':'차로 약 10분','hyeop>stay':'차로 약 30분','stay>ujin':'차로 약 30분','ujin>milk':'차로 약 25~30분','stay>toto':'차로 약 15~20분','toto>ujin':'차로 약 20분','milk>sum':'차로 약 30분','sum>dong':'차로 약 25~30분','karma>sum':'차로 약 25분','milk>dong':'차로 약 20분','dong>won':'차로 약 5분','won>car':'차로 약 15~20분 (퇴근 시간)','car>air':'셔틀 대기 포함 20~30분'};
+const TIP={1:'10:10 도착이라 예약한 10:30 인수는 빠듯해서 11시 인수로 잡았어요. 오직흑돼지가 점심에 열지 않으면 도두해녀의집에서 점심을 먹으면 돼요. 회를 차에 오래 두지 않도록 마트에서 숙소로 바로 가요. 노을을 보고 싶으면 숙소에서 곽지해수욕장까지 차로 20분쯤이고, 17:10쯤 도착하면 돼요. 31일 원담 예약이 안 되면 이날 저녁과 바꾸고 마트는 빼세요.',2:'차로만 3시간 25분쯤 걸리는 가장 긴 날이에요. 힘들면 제주맥주를 빼고 오설록에서 협재로 바로 가세요. 꽃이 지금 얼마나 남았는지는 전날 수목원 인스타그램(@jeju_camellia_arboretum)에서 확인하세요.',3:'원담이 17시보다 늦게 열면 비행기 때문에 빠듯하니 29일 저녁으로 옮기세요. 픽업카페 본점은 동문시장 근처라 이날 열면 함께 들르기 좋아요. 카르마커피에 가려면 목장을 빼고 우진해장국 11:30, 카르마커피 13:15, 숨비스피커 14:30, 동문시장 15:30, 원담 17:00 순서로 가면 돼요. 숨비스피커가 쉬는 날이면 목장에서 동문시장으로 바로 가면 되고, 차로 20분쯤이에요.'};
+const FIX=new Set(['air','car','stay']);
+const KEY='jeju-plan-v1',$=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const base=()=>{const d={};for(const k in R)R[k].forEach(([i])=>{if(!FIX.has(i))d[i]=+k});return d};
+const FAV={won:1,dbk:1,mal:1,dong:1,sum:1,onp:1};
+let S={f:'all',ty:'',tab:'plan',day:base(),fav:{...FAV},pick:null};
+if(!FB)try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.day){S.day=o.day;S.fav=o.fav||{};if(!(o.v>=2)){for(const k of['cam','lunch','yong'])if(S.day[k]===2)delete S.day[k];S.day.dbk=2;S.day.olle=2;S.fav.dbk=1}if(!(o.v>=3)){for(const k of['dodu','pork'])if(S.day[k]===1)delete S.day[k];S.day.ojik=1}if(!(o.v>=4)){for(const k of['galchi','gwak'])if(S.day[k]===1)delete S.day[k];S.day.mart=1}if(!(o.v>=5)){if(S.day.yd===1)delete S.day.yd;S.day.picka=1}if(!(o.v>=6))S.fav.mal=1;if(!(o.v>=7)){S.fav.dong=1;S.day.dong=3}if(!(o.v>=8)){S.fav.sum=1;S.day.sum=3}if(!(o.v>=9))S.fav.onp=1;if(!(o.v>=10))S.day.toto=3}}catch(e){}
+// 외부 페이지 실시간 공유: 기본 일정에서 바꾼 것만 FB 아래에 저장하고 모두에게 바로 보여 줌
+let SYNC='wait',D={};
+const syncUI=()=>{const e=$('sync');if(FB)e.textContent=SYNC==='live'?'🟢 실시간 공유 중. 링크를 가진 사람 모두 함께 보고 고칠 수 있어요':SYNC==='wait'?'⏳ 공유 일정을 불러오는 중':'⚠️ 공유 연결이 끊겼어요. 다시 연결되면 자동으로 맞춰져요'};
+const apply=()=>{const d=base(),f={...FAV};for(const[k,v]of Object.entries(D||{})){if(!by[k]||FIX.has(k)||!v||typeof v!=='object')continue;if('day'in v){if([1,2,3].includes(v.day))d[k]=v.day;else delete d[k]}if('fav'in v){if(v.fav)f[k]=1;else delete f[k]}}
+  const key=o=>JSON.stringify(Object.entries(o).sort());const same=key(d)===key(S.day)&&key(f)===key(S.fav);S.day=d;S.fav=f;SYNC='live';syncUI();if(!same)render()};
+const put=(p,v)=>fetch(FB+p+'.json',{method:'PUT',body:JSON.stringify(v)}).then(r=>{if(!r.ok)throw 0}).catch(()=>{apply();render();toast('저장하지 못했어요. 인터넷 연결을 확인해 주세요')});
+function sync_start(){if(!FB)return;syncUI();const es=new EventSource(FB+'.json');
+  const on=f=>e=>{const m=JSON.parse(e.data),p=m.path.split('/').filter(Boolean);if(!p.length)D=f==='put'?m.data||{}:{...D,...m.data};else{let o=D;for(const k of p.slice(0,-1))o=o[k]=o[k]&&typeof o[k]==='object'?o[k]:{};const l=p[p.length-1];if(f==='put'){if(m.data===null)delete o[l];else o[l]=m.data}else o[l]={...(o[l]||{}),...m.data}}apply()};
+  es.addEventListener('put',on('put'));es.addEventListener('patch',on('patch'));
+  for(const n of['cancel','auth_revoked'])es.addEventListener(n,()=>{SYNC='off';syncUI();es.close()});es.onerror=()=>{SYNC='off';syncUI()}}
+const save=(p,v)=>{if(FB){if(p){const[i,k]=p.split('/');D[i]={...(D[i]||{}),[k]:v};put('/'+p,v)}return}try{localStorage.setItem(KEY,JSON.stringify({v:10,day:S.day,fav:S.fav}))}catch(e){}};
+// 기본 순서를 지키고, 새로 넣은 곳은 마지막 고정 지점 앞에 붙임
+function route(d){
+  const r=R[d].filter(([i])=>FIX.has(i)||S.day[i]===d).map(([i,t,w])=>({p:by[i],t,w}));
+  const add=P.filter(p=>S.day[p.id]===d&&!R[d].some(x=>x[0]===p.id)).map(p=>({p,t:'시간 미정',w:''}));
+  const w=r.findIndex(x=>x.p.id==='won');r.splice(d===3?(w<0?r.length-2:w):r.length-1,0,...add);
+  return r.filter((x,i)=>!i||x.p!==r[i-1].p);
+}
+const PH={air:'Jeju Airport.jpg',hyeop:'Hyeopjae Beach Scenery.jpg',gwak:'Gwakji Beach in Jeju Island, 2022.jpg',osul:"O'Sulloc Tea Museum, Jeju (오설록 녹차박물관, 제주) - panoramio.jpg",yong:'Cliff at Yongmeori Beach (2025-01).jpg',saeb:'새별오름.jpg',ham:'Hamdeok Beach May 2026 10.jpg',dong:'Jeju Dongmun Traditional Market 01.jpg',olle:'Seogwipo Maeil Olle Market 01.jpg'};// 장소 id: Wikimedia Commons 파일 이름, 사진은 photos/<id>.jpg
+// 직접 보낸 사진 (조천수산은 리뷰 캡처에서 자름). 공개 링크로 올리기 전에 사용 여부 확인
+const OWN=new Set(['jocheon','heul']);
+const pic=(p,c)=>OWN.has(p.id)?`<a class="ph own ${c}" href="${nmap(p)}" target="_blank" rel="noopener"><img src="photos/${p.id}.jpg" alt="${esc(p.n)}" loading="lazy"></a>`:PH[p.id]?`<a class="ph ${c}" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(PH[p.id])}" target="_blank" rel="noopener"><img src="photos/${p.id}.jpg" alt="${esc(p.n)}" loading="lazy"></a>`:'';
+// 직접 보낸 네이버 장소 링크
+const NL={toto:'Ge7BZSVe',heul:'5ECuLY73',yuji:'FORtCrKK',bon:'xzH64HZo',onp:'FRoh9tkZ',jocheon:'xy7bgVAU',myeon:'5CCLgXvE',sum:'GxrDWNSg',mal:'FZoIABnB',lee:'5AuKzPP1',milk:'5Ol8aNak',dbk:'GlRZVHfQ',vol:'5o0ZOt7o',forest:'FRoUD99Z',ojik:'GdTe3D27',suk:'5RAPkgUS',karma:'G8frtNoW',mart:'G6Rd8o0V',azu:'5qL9JpGn',picka:'5SKYnpo7',pickb:'F8lYVLUE'};
+const nmap=p=>NL[p.id]?'https://naver.me/'+NL[p.id]:'https://map.naver.com/p/search/'+encodeURIComponent(p.q),img=p=>'https://search.naver.com/search.naver?where=image&query='+encodeURIComponent('제주 '+p.q);
+// 첫 캡처(Must Go)의 지인 추천과 추천인
+const FR={won:'',ujin:'',eun:'',beer:'',dodu:'',milk:''};
+const bd=p=>(p.id in FR&&p.id!=='won'?'':`<span class="bd ${B[p.k][1]}">${p.id==='won'?'꼭 가기':p.id==='dbk'?'1순위':B[p.k][0]}</span>`)+(p.id in FR?`<span class="bd fr">★ 지인 추천${FR[p.id]?': '+FR[p.id]:''}</span>`:'');
+const lk=p=>`<div class="lk"><a href="${nmap(p)}" target="_blank" rel="noopener">네이버 지도</a><a href="${img(p)}" target="_blank" rel="noopener">사진</a></div>`;
+const item=p=>`<div class="it"><div>${pic(p,'')}<b>${esc(p.n)}</b>${bd(p)}${p.t.map(k=>`<span class="bd">${TY[k]}</span>`).join('')}<div class="ds">${esc(p.m)}</div>${p.h?`<div class="ds">${esc(p.h)}</div>`:''}${lk(p)}</div>${FIX.has(p.id)||p.k===5?'':`<div class="side"><button class="star" data-star="${p.id}" aria-pressed="${!!S.fav[p.id]}" aria-label="${esc(p.n)} 찜하기">${S.fav[p.id]?'♥':'♡'}</button><select data-day="${p.id}" aria-label="${esc(p.n)} 일차"><option value="">미정</option>${[1,2,3].map(d=>`<option value="${d}"${S.day[p.id]===d?' selected':''}>${d}일차</option>`).join('')}</select></div>`}</div>`;
+const days=()=>S.f[0]==='d'?[+S.f[1]]:[1,2,3];
+function plan(){return days().map(d=>{const r=route(d);return `<section class="day"><h2><span class="dot" style="background:${DC[d]}"></span>${d}일차 ${DT[d]}</h2><ol>${r.map((x,i)=>`<li><span class="num" style="background:${DC[d]}">${i+1}</span><div><span class="t">${x.t}</span><b>${esc(x.p.n)}</b>${bd(x.p)}<div class="ds">${esc(x.w||x.p.m)}</div>${pic(x.p,'')}${FIX.has(x.p.id)&&x.p.id!=='car'?'':`<div class="ds">${esc(x.p.h)}</div>`}<div class="lk"><a href="${nmap(x.p)}" target="_blank" rel="noopener">네이버 지도</a></div></div></li>${r[i+1]?`<div class="leg">${esc(x.p.n)} → ${esc(r[i+1].p.n)}: ${L[x.p.id+'>'+r[i+1].p.id]||'네이버 지도에서 확인'}</div>`:''}`).join('')}</ol><p class="warn">${TIP[d]}</p></section>`}).join('')+`<p class="sub">이동 시간은 길찾기 거리에 겨울 여행철 여유를 더한 값이에요. 실시간 교통은 네이버 지도로 확인하세요. 위치 자료 일부 © OpenStreetMap contributors. 영업시간은 12월 26일에 조사한 내용이에요. 관광지 사진은 Wikimedia Commons에서 가져왔고, 누르면 촬영자와 라이선스를 볼 수 있어요. 조천수산과 흘아카이브 사진은 직접 받은 사진이에요.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copy">일정 복사</button><button class="btn" id="reset">처음 일정으로</button></div>`}
+function list(){const v=S.f[0]==='d'?[...new Set(route(+S.f[1]).map(x=>x.p))].filter(okT):shown();
+  return Object.entries(G).filter(([g])=>v.some(p=>p.g===g)).map(([g,n])=>`<h2>${n}</h2>`+v.filter(p=>p.g===g).sort((a,b)=>a.k-b.k).map(item).join('')).join('')||`<p class="sub" style="margin-top:20px">${S.f==='fav'&&!S.ty?'아직 찜한 곳이 없어요. 장소 옆 ♡를 눌러보세요.':'이 조건에 맞는 곳이 없어요. 필터를 하나 꺼 보세요.'}</p>`}
+const V={s:0,x:0,y:0,w:0,h:0,min:0},MK=Math.cos(33.38*Math.PI/180);// s 배율(0이면 다시 맞춤), x,y 화면 중심의 경도와 위도
+let KM=null,KO=[],kfit='';
+function kakao_draw(){const M=kakao.maps,dv=S.f[0]==='d'?+S.f[1]:0,rt=dv?route(dv):[],pts=dv?[...new Set(rt.map(x=>x.p))].filter(okT):shown(),ll=p=>new M.LatLng(p.la,p.lo);
+  KO.forEach(o=>o.setMap(null));KO=[];
+  if(dv&&!S.ty){const l=new M.Polyline({path:rt.map(x=>ll(x.p)),strokeWeight:4,strokeColor:DC[dv],strokeOpacity:.9,strokeStyle:'shortdash'});l.setMap(KM);KO.push(l)}
+  pts.forEach(p=>{const e=document.createElement('div');e.className='pin';e.dataset.p=p.id;const n=rt.map((x,i)=>x.p===p?i+1:0).filter(Boolean).join('·');
+    e.innerHTML=`<i style="background:${dv?DC[dv]:FIX.has(p.id)?'#4b5563':DC[S.day[p.id]]||'#7b8490'}">${n}</i>${esc(p.n.replace(/ \(.+\)/,''))}`;
+    const o=new M.CustomOverlay({position:ll(p),content:e,xAnchor:0,yAnchor:0,clickable:true});o.setMap(KM);KO.push(o)});
+  const k=S.f+S.ty;if(k!==kfit&&pts.length){kfit=k;const b=new M.LatLngBounds();pts.forEach(p=>b.extend(ll(p)));KM.setBounds(b,50,90,40,40)}}
+function kakao_start(){if(!KAKAO_KEY||window.claude)return;const s=document.createElement('script');s.src='https://dapi.kakao.com/v2/maps/sdk.js?autoload=false&libraries=services&appkey='+KAKAO_KEY;
+  s.onload=()=>kakao.maps.load(()=>{$('kmap').hidden=false;$('map').style.display='none';KM=new kakao.maps.Map($('kmap'),{center:new kakao.maps.LatLng(33.38,126.55),level:10});draw();
+    const g=new kakao.maps.services.Geocoder();Object.entries(ADDR).forEach(([k,a])=>g.addressSearch(a,(r,st)=>{if(st===kakao.maps.services.Status.OK){by[k].la=+r[0].y;by[k].lo=+r[0].x;draw()}}))});
+  document.head.append(s)}
+const ADDR={toto:'제주시 애월읍 하귀10길 49-2',heul:'제주시 조천읍 선진길 88',yuji:'제주시 오남로 297',bon:'서귀포시 대청로 33',onp:'서귀포시 성산읍 환해장성로 467',jocheon:'제주시 조천읍 조천북1길 35-6',myeon:'제주시 한림읍 한림로 380',sum:'제주시 조천읍 함덕8길 35-7',mal:'제주시 구좌읍 계룡길 31',lee:'제주시 애월읍 일주서로 7213',picka:'제주시 애월읍 애월로1길 24-15',pickb:'제주시 오현길 88',azu:'서귀포시 성산읍 신풍하동로19번길 59',mart:'제주시 연삼로 113',karma:'제주시 구좌읍 해맞이해안로 514',suk:'서귀포시 성산읍 섭지코지로46번길 10',ojik:'제주시 용마로 24',car:'제주시 제성1길 30',stay:'제주시 애월읍 소길리 1331-3',won:'제주시 동광로1길 13',dodu:'제주시 도두일동 2587-4',ujin:'제주시 서사로 11',eun:'제주시 일도이동 357-4',beer:'제주시 한림읍 금능농공길 62-11',milk:'제주시 첨단동길 160-30',arte:'제주시 애월읍 어림비로 478',cam:'서귀포시 안덕면 병악로 166',osul:'서귀포시 안덕면 신화역사로 15',dbk:'서귀포시 남원읍 위미리 929-2',vol:'서귀포시 남원읍 위미리 934-1',forest:'서귀포시 남원읍 생기악로 53-38'};
+const okT=p=>!S.ty||p.t.includes(S.ty),shown=()=>all().filter(okT),all=()=>S.f==='fr'?P.filter(p=>p.id in FR):S.f==='fav'?P.filter(p=>S.fav[p.id]):S.f==='rec'?P.filter(p=>p.k%2===0||p.id==='won'||p.id==='dbk'||p.k===5):P;
+function fit(pts,W,H,dv){const isl=[{la:33.2,lo:126.16},{la:33.56,lo:126.94}],z=(b,pad,w)=>{const la=b.map(p=>p.la),lo=b.map(p=>p.lo),a=Math.min(...la),t=Math.max(...la),c=Math.min(...lo),d=Math.max(...lo);return[(c+d)/2,(a+t)/2,Math.min((W-pad*2-w)/Math.max((d-c)*MK,.03),(H-pad*2)/Math.max(t-a,.03))]};
+  V.min=z(isl,14,0)[2]*.7;const n=pts.length&&(dv||S.ty||S.f!=='all'),[x,y,s]=n?z(pts,48,60):z(isl,14,0);V.s=s;V.x=x+(n?20/MK/s:0);V.y=y;V.u=0}
+// 화면의 (px,py) 자리를 그대로 두고 f배 확대, dx,dy만큼 이동
+function move(px,py,f,dx,dy){const s=Math.min(Math.max(V.s*f,V.min),V.min*60),X=V.x+(px-V.w/2)/MK/V.s,Y=V.y-(py-V.h/2)/V.s;V.s=s;
+  V.x=Math.min(127.05,Math.max(126.05,X-(px+dx-V.w/2)/MK/s));V.y=Math.min(33.65,Math.max(33.1,Y+(py+dy-V.h/2)/s));V.u=1;if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
+let raf=0;
+function draw(){
+  if(KM)return kakao_draw();
+  const m=$('map'),W=m.clientWidth||360,H=m.clientHeight||400,dv=S.f[0]==='d'?+S.f[1]:0;
+  const pts=dv?route(dv).map(x=>x.p).filter(okT):shown();
+  if(!V.s||V.w!==W&&!V.u)fit(pts,W,H,dv);V.w=W;V.h=H;
+  const s=V.s,X=l=>W/2+(l-V.x)*MK*s,Y=l=>H/2-(l-V.y)*s;
+  let o=COAST.map(r=>`<path d="M${r.map(([l,t])=>X(l).toFixed(1)+' '+Y(t).toFixed(1)).join('L')}Z" fill="var(--land)" stroke="var(--land)" stroke-width="1.5"/>`).join('');
+  const hx=X(126.5292),hy=Y(33.3617);o+=`<path d="M${hx-13} ${hy+8}L${hx} ${hy-10}L${hx+13} ${hy+8}Z" fill="var(--line)"/><text class="hd" x="${hx}" y="${hy+24}" text-anchor="middle">한라산</text>`;
+  const rt=dv?route(dv):[];
+  if(dv&&!S.ty)o+=`<path d="M${rt.map(x=>X(x.p.lo).toFixed(1)+' '+Y(x.p.la).toFixed(1)).join('L')}" fill="none" stroke="${DC[dv]}" stroke-width="3.5" stroke-dasharray="2 7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const U=[...new Set(pts)],box=U.map(p=>[X(p.lo)-11,Y(p.la)-11,22,22]);let lab='';
+  [...U].sort((p,q)=>p.k-q.k).forEach(p=>{const x=X(p.lo),y=Y(p.la);if(x<-20||x>W+20||y<-20||y>H+20)return;
+    const n=[];rt.forEach((r,i)=>{if(r.p===p)n.push(i+1)});const col=dv?DC[dv]:FIX.has(p.id)?'#4b5563':DC[S.day[p.id]]||'#7b8490',t=n.join('·'),w=n.length>1?14+n.length*9:22;
+    o+=`<g data-p="${p.id}"><title>${esc(p.n)}</title><circle cx="${x}" cy="${y}" r="20" fill="transparent"/>${n.length?`<rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="11" fill="${col}" stroke="${p.id in FR?'#ff4f93':'var(--bg)'}" stroke-width="${p.id in FR?3:2}"/><text class="n" x="${x}" y="${y+4.5}" text-anchor="middle">${t}</text>`:`<circle cx="${x}" cy="${y}" r="${p.k===1?9:7}" fill="${col}" stroke="${p.id in FR?'#ff4f93':'var(--bg)'}" stroke-width="${p.id in FR?3:2}"/>`}</g>`;
+    const nm=p.n.replace(/ \(.+\)| 제주공항본점| 제주본점| 성산2호점| 본점|와 카페거리/g,''),tw=nm.length*11.5,q=w/2+4;
+    const spot=[[x+q,y+4],[x-q-tw,y+4],[x-tw/2,y-16],[x-tw/2,y+25],[x+8,y-14],[x+8,y+24],[x-tw-6,y-14],[x-tw-6,y+24]].find(([u,v])=>u>3&&u+tw<W-3&&!(u+tw>W-58&&v<165)&&v>14&&v<H-4&&!box.some(z=>u<z[0]+z[2]&&u+tw>z[0]&&v-11<z[1]+z[3]&&v+3>z[1]));
+    if(spot){box.push([spot[0],spot[1]-11,tw,14]);lab+=`<text x="${spot[0].toFixed(1)}" y="${spot[1].toFixed(1)}">${esc(nm)}</text>`}});
+  m.setAttribute('viewBox',`0 0 ${W} ${H}`);m.innerHTML=o+lab;
+}
+function render(){
+  $('chips').innerHTML=[['all','전체'],['d1','1일차',DC[1]],['d2','2일차',DC[2]],['d3','3일차',DC[3]],['fav','♥ 찜한 곳'],['fr','★ 지인 추천'],['rec','내 후보']].map(([k,n,c])=>`<button data-f="${k}" aria-pressed="${S.f===k}">${c?`<span class="dot" style="background:${c}"></span>`:''}${n}</button>`).join('');
+  $('types').innerHTML=[['','모든 종류'],...Object.entries(TY)].map(([k,n])=>`<button data-ty="${k}" aria-pressed="${S.ty===k}">${n}</button>`).join('');
+  $('tPlan').setAttribute('aria-selected',S.tab==='plan');$('tList').setAttribute('aria-selected',S.tab==='list');
+  $('main').innerHTML=S.tab==='plan'?plan():list();$('pick').innerHTML=S.pick?item(by[S.pick]).replace('class="it"','class="it" style="border:0"'):'';draw();
+}
+let th;const toast=t=>{$('toast').textContent=t;$('toast').className='on';clearTimeout(th);th=setTimeout(()=>$('toast').className='',1800)};
+document.addEventListener('click',e=>{
+  const g=e.target.closest('.pin[data-p]');if(g){{S.pick=S.pick===g.dataset.p?null:g.dataset.p;render()}return}
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.f){S.f=t.dataset.f;if(/^f|rec/.test(S.f))S.tab='list';S.pick=null;V.s=0;render()}
+  else if('ty'in t.dataset){S.ty=t.dataset.ty;if(S.ty)S.tab='list';S.pick=null;V.s=0;render()}
+  else if(t.dataset.star){const i=t.dataset.star;S.fav[i]?delete S.fav[i]:S.fav[i]=1;save(i+'/fav',!!S.fav[i]);render()}
+  else if(t.id==='tPlan'||t.id==='tList'){S.tab=t.id==='tPlan'?'plan':'list';if(S.tab==='plan'&&(S.ty||/^f|rec/.test(S.f))){S.ty='';if(/^f|rec/.test(S.f))S.f='all';V.s=0}render()}
+  else if(t.id==='zi'||t.id==='zo'){const f=t.id==='zi'?1.5:1/1.5;if(KM){KM.setLevel(KM.getLevel()+(t.id==='zi'?-1:1));return}move(V.w/2,V.h/2,f,0,0)}
+  else if(t.id==='zr'){V.s=0;kfit='';draw()}
+  else if(t.id==='reset'){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='한 번 더 누르면 되돌려요';return}S.day=base();if(FB)Object.keys(D).filter(k=>D[k]&&'day'in D[k]).forEach(k=>{delete D[k].day;put('/'+k+'/day',null)});save();render();toast('처음 일정으로 되돌렸어요')}
+  else if(t.id==='copy'){const x=days().map(d=>`${d}일차 ${DT[d]}\n`+route(d).map((r,i)=>`${i+1}. ${r.t} ${r.p.n}${r.w?' - '+r.w:''}`).join('\n')).join('\n\n');(navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>toast('복사했어요'),()=>toast('복사가 막혀 있어요'))}
+});
+document.addEventListener('change',e=>{const i=e.target.dataset.day;if(!i)return;if(e.target.value)S.day[i]=+e.target.value;else delete S.day[i];save(i+'/day',S.day[i]||0);render();toast(e.target.value?`${by[i].n}: ${e.target.value}일차`:'일정에서 뺐어요')});
+{const m=$('map'),A=new Map();let tap=null,go=false;const at=e=>{const b=m.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+const mid=()=>{const v=[...A.values()];return v.length>1?[(v[0][0]+v[1][0])/2,(v[0][1]+v[1][1])/2,Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])]:[...v[0],0]};
+m.addEventListener('pointerdown',e=>{if(e.button)return;if(!A.size){go=false;const g=e.target.closest('[data-p]');tap=[...at(e),g&&g.dataset.p]}else go=true;if(A.size<2){A.set(e.pointerId,at(e));m.setPointerCapture(e.pointerId)}});
+m.addEventListener('pointermove',e=>{if(!A.has(e.pointerId))return;const n=at(e);if(!go&&Math.hypot(n[0]-tap[0],n[1]-tap[1])<8)return;go=true;const a=mid();A.set(e.pointerId,n);const b=mid();move(a[0],a[1],a[2]>10&&b[2]>10?b[2]/a[2]:1,b[0]-a[0],b[1]-a[1])});
+const up=e=>{if(!A.delete(e.pointerId))return;if(!A.size&&!go&&e.type==='pointerup'&&tap[2]){S.pick=S.pick===tap[2]?null:tap[2];render()}};
+m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);
+m.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const[x,y]=at(e);move(x,y,Math.exp(-e.deltaY*.01),0,0)},{passive:false});
+// iOS 사파리의 페이지 확대 막기
+for(const n of['gesturestart','gesturechange'])m.addEventListener(n,e=>e.preventDefault());
+}
+render();const ro=new ResizeObserver(draw);ro.observe($('map'));kakao_start();sync_start();
+}
+</script></body></html>
